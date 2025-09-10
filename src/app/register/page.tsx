@@ -141,6 +141,10 @@ export default function RegistrationPage() {
       });
       router.push('/');
     } catch (error: any) {
+      if (error.code === 'auth/cancelled-popup-request') {
+        console.log("Google Sign-In cancelled by user.");
+        return;
+      }
       console.error("Error with Google Sign-In:", error);
       toast({
         title: "Google Sign-In Failed",
