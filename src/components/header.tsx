@@ -22,12 +22,6 @@ export function Header() {
             How It Works
           </Link>
           <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
-            Doctors
-          </Link>
-          <Link href="/dashboard/doctor" className="hover:text-primary transition-colors" prefetch={false}>
-            Doctor Dashboard
-          </Link>
-          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
             Contact
           </Link>
         </nav>
