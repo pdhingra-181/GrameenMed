@@ -9,11 +9,13 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription
+} from "@/components/ui/dialog"
 import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone, BookOpen, Heart, WifiOff } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/hooks/use-language';
@@ -136,23 +138,21 @@ export default function Home() {
           {t('home_subtitle')}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-           <Accordion type="single" collapsible className="w-full max-w-2xl mx-auto">
-              <AccordionItem value="item-1" className="border-b-0">
-                <AccordionTrigger>
-                  <Button size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background cursor-pointer">
+            <Dialog>
+              <DialogTrigger asChild>
+                 <Button size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background cursor-pointer">
                     {t('learn_more')}
                   </Button>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <Card className="mt-4 bg-white/30 dark:bg-black/10 backdrop-blur-sm border-0">
-                     <CardContent className="p-6 text-left">
-                       <h3 className="text-2xl font-bold mb-3">{t('about_sehat_title')}</h3>
-                       <p className="text-foreground/80 text-base">{t('about_sehat_desc')}</p>
-                     </CardContent>
-                  </Card>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] bg-card/90 backdrop-blur-sm">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl">{t('about_sehat_title')}</DialogTitle>
+                   <DialogDescription className="text-base text-foreground/80 pt-2">
+                     {t('about_sehat_desc')}
+                   </DialogDescription>
+                </DialogHeader>
+              </DialogContent>
+            </Dialog>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           {stats.map((stat, index) => (
