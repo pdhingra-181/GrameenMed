@@ -16,6 +16,7 @@ import { useState, useEffect } from "react";
 import { auth } from "@/lib/firebase";
 import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from 'next/navigation';
 
 // Extend window type to include recaptchaVerifier
 declare global {
@@ -26,11 +27,12 @@ declare global {
 }
 
 export default function RegistrationPage() {
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("+91");
   const [otp, setOtp] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     // This effect runs once on mount to set up the reCAPTCHA verifier.
@@ -90,16 +92,16 @@ export default function RegistrationPage() {
         const user = result.user;
         console.log("User signed in successfully:", user);
         toast({
-          title: "Success",
+          title: "Success!",
           description: "You have been successfully registered and signed in!",
         });
-        // You can redirect the user to another page here, e.g., router.push('/dashboard');
+        router.push('/');
       }
     } catch (error: any) {
       console.error("Error verifying OTP:", error);
        toast({
-        title: "Verification Failed",
-        description: `Invalid OTP or an error occurred: ${error.message}`,
+        title: "Login Failed",
+        description: `Invalid OTP or an error occurred. Please try again.`,
         variant: "destructive",
       });
     } finally {
