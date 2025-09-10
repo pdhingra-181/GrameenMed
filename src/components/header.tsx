@@ -1,57 +1,43 @@
 "use client";
 
-import { Globe, Languages } from 'lucide-react';
-import { useLocalization } from '@/hooks/use-localization';
-import { useLanguage } from '@/contexts/language-context';
+import { Heart, Calendar, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import type { Language } from '@/lib/translations';
+import Link from 'next/link';
 
 export function Header() {
-  const t = useLocalization();
-  const { language, setLanguage } = useLanguage();
-
-  const languages: { code: Language; name: string }[] = [
-    { code: 'en', name: t.english },
-    { code: 'hi', name: t.hindi },
-    { code: 'pa', name: t.punjabi },
-  ];
-
-  const currentLanguageName = languages.find(l => l.code === language)?.name || t.language;
-
   return (
-    <header className="bg-card/80 backdrop-blur-sm sticky top-0 z-40 w-full border-b">
-      <div className="container flex h-16 items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Globe className="h-7 w-7 text-primary" />
-          <h1 className="font-headline text-2xl font-bold text-foreground tracking-tight">
-            {t.appName}
+    <header className="bg-transparent sticky top-0 z-50 w-full">
+      <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
+        <div className="flex items-center gap-2">
+          <Heart className="h-7 w-7 text-white" />
+          <h1 className="text-2xl font-bold text-white tracking-tight">
+            MediConnect
           </h1>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              <Languages className="h-4 w-4 mr-2" />
-              <span className="truncate">{currentLanguageName}</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {languages.map((lang) => (
-              <DropdownMenuItem
-                key={lang.code}
-                onSelect={() => setLanguage(lang.code)}
-                className="cursor-pointer"
-              >
-                {lang.name}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-white">
+          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
+            Services
+          </Link>
+          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
+            How It Works
+          </Link>
+          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
+            Doctors
+          </Link>
+          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
+            Contact
+          </Link>
+        </nav>
+        <div className="flex items-center gap-4">
+          <Button className="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white">
+            <Calendar className="mr-2 h-4 w-4" />
+            Book Now
+          </Button>
+          <Button variant="outline" className="border-white text-white hover:bg-white hover:text-black">
+            <Phone className="mr-2 h-4 w-4" />
+            Emergency
+          </Button>
+        </div>
       </div>
     </header>
   );
