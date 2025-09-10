@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Calendar, Phone } from 'lucide-react';
+import { Heart, Calendar, Phone, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -23,6 +23,9 @@ export function Header() {
           </Link>
           <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
             Doctors
+          </Link>
+          <Link href="/dashboard/doctor" className="hover:text-primary transition-colors" prefetch={false}>
+            Doctor Dashboard
           </Link>
           <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
             Contact
