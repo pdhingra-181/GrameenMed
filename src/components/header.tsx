@@ -30,6 +30,9 @@ export function Header() {
           <Link href="/#how-it-works-section" onClick={(e) => handleScrollClick(e, 'how-it-works-section')} className="hover:text-primary transition-colors" prefetch={false}>
             How It Works
           </Link>
+           <Link href="/#learn-more-section" onClick={(e) => handleScrollClick(e, 'learn-more-section')} className="hover:text-primary transition-colors" prefetch={false}>
+            Learn More
+          </Link>
         </nav>
         <div className="flex items-center gap-4">
            <Link href="/dashboard/doctor">
