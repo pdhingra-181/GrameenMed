@@ -26,6 +26,12 @@ export function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
+           <Link href="/dashboard/doctor">
+            <Button variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
+              <Stethoscope className="mr-2 h-4 w-4" />
+              Doctor Dashboard
+            </Button>
+          </Link>
           <Button className="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white">
             <Calendar className="mr-2 h-4 w-4" />
             Book Now
