@@ -9,12 +9,12 @@ export function Header() {
     <header className="bg-transparent sticky top-0 z-50 w-full">
       <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-2">
-          <Heart className="h-7 w-7 text-white" />
-          <h1 className="text-2xl font-bold text-white tracking-tight">
-            MediConnect
+          <Heart className="h-7 w-7 text-foreground" />
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">
+            Sehat
           </h1>
         </div>
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-white">
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-foreground">
           <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
             Services
           </Link>
@@ -33,7 +33,7 @@ export function Header() {
             <Calendar className="mr-2 h-4 w-4" />
             Book Now
           </Button>
-          <Button variant="outline" className="border-white text-white hover:bg-white hover:text-black">
+          <Button variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
             <Phone className="mr-2 h-4 w-4" />
             Emergency
           </Button>
