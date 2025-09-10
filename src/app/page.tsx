@@ -36,9 +36,6 @@ export default function Home() {
           Connect with certified doctors instantly. Get expert medical care from the comfort of your home with our advanced telemedicine platform.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-          <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white">
-            Start Consultation <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
           <Button size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
             Learn More
           </Button>
