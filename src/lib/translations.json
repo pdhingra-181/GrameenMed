@@ -1,0 +1,247 @@
+{
+  "app_title": {
+    "en": "Sehat",
+    "hi": "सेहत",
+    "pa": "ਸਿਹਤ"
+  },
+  "services_nav": {
+    "en": "Services",
+    "hi": "सेवाएं",
+    "pa": "ਸੇਵਾਵਾਂ"
+  },
+  "how_it_works_nav": {
+    "en": "How It Works",
+    "hi": "यह कैसे काम करता है",
+    "pa": "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ"
+  },
+  "learn_more_nav": {
+    "en": "Learn More",
+    "hi": " और जानें",
+    "pa": "ਹੋਰ ਜਾਣੋ"
+  },
+  "doctor_dashboard_nav": {
+    "en": "Doctor Dashboard",
+    "hi": "डॉक्टर डैशबोर्ड",
+    "pa": "ਡਾਕਟਰ ਡੈਸ਼ਬੋਰਡ"
+  },
+  "registration_form_nav": {
+    "en": "Registration Form",
+    "hi": "पंजीकरण फॉर्म",
+    "pa": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਫਾਰਮ"
+  },
+  "emergency_nav": {
+    "en": "Emergency",
+    "hi": "आपातकालीन",
+    "pa": "ਐਮਰਜੈਂਸੀ"
+  },
+  "home": {
+    "title_1": {
+      "en": "Healthcare",
+      "hi": "स्वास्थ्य सेवा",
+      "pa": "ਸਿਹਤ ਸੰਭਾਲ"
+    },
+    "title_2": {
+      "en": "Reimagined",
+      "hi": "पुनर्कल्पित",
+      "pa": "ਨਵਿਆਇਆ"
+    },
+    "subtitle": {
+      "en": "Connect with certified doctors instantly. Get expert medical care from the comfort of your home with our advanced telemedicine platform.",
+      "hi": "प्रमाणित डॉक्टरों से तुरंत जुड़ें। हमारे उन्नत टेलीमेडिसिन प्लेटफॉर्म के साथ अपने घर के आराम से विशेषज्ञ चिकित्सा देखभाल प्राप्त करें।",
+      "pa": "ਪ੍ਰਮਾਣਿਤ ਡਾਕਟਰਾਂ ਨਾਲ ਤੁਰੰਤ ਜੁੜੋ। ਸਾਡੇ ਉੱਨਤ ਟੈਲੀਮੈਡੀਸਨ ਪਲੇਟਫਾਰਮ ਨਾਲ ਆਪਣੇ ਘਰ ਦੇ ਆਰਾਮ ਤੋਂ ਮਾਹਰ ਡਾਕਟਰੀ ਦੇਖਭਾਲ ਪ੍ਰਾਪਤ ਕਰੋ।"
+    }
+  },
+  "learn_more": {
+    "en": "Learn More",
+    "hi": " और जानें",
+    "pa": "ਹੋਰ ਜਾਣੋ"
+  },
+  "stats": {
+    "0_label": {
+      "en": "Happy Patients",
+      "hi": "खुश मरीज़",
+      "pa": "ਖੁਸ਼ ਮਰੀਜ਼"
+    },
+    "1_label": {
+      "en": "Success Rate",
+      "hi": "सफलता दर",
+      "pa": "ਸਫਲਤਾ ਦਰ"
+    },
+    "2_label": {
+      "en": "Available",
+      "hi": "उपलब्ध",
+      "pa": "ਉਪਲਬਧ"
+    }
+  },
+  "our_services": {
+    "en": "Our Services",
+    "hi": "हमारी सेवाएं",
+    "pa": "ਸਾਡੀਆਂ ਸੇਵਾਵਾਂ"
+  },
+  "services": {
+    "0_title": {
+      "en": "Teleconsultation",
+      "hi": "टेलीपरामर्श",
+      "pa": "ਟੈਲੀ-ਸਲਾਹ"
+    },
+    "0_description": {
+      "en": "Video/audio consultation with doctors. Offline-first booking support.",
+      "hi": "डॉक्टरों के साथ वीडियो/ऑडियो परामर्श। ऑफ़लाइन-प्रथम बुकिंग समर्थन।",
+      "pa": "ਡਾਕਟਰਾਂ ਨਾਲ ਵੀਡੀਓ/ਆਡੀਓ ਸਲਾਹ-ਮਸ਼ਵਰਾ। ਔਫਲਾਈਨ-ਪਹਿਲਾਂ ਬੁਕਿੰਗ ਸਹਾਇਤਾ।"
+    },
+    "1_title": {
+      "en": "Medicine Availability",
+      "hi": "दवा उपलब्धता",
+      "pa": "ਦਵਾਈ ਦੀ ਉਪਲਬਧਤਾ"
+    },
+    "1_description": {
+      "en": "Real-time updates of stock at local pharmacies. QR-enabled prescription sync.",
+      "hi": "स्थानीय फार्मेसियों पर स्टॉक के रीयल-टाइम अपडेट। क्यूआर-सक्षम प्रिस्क्रिप्शन सिंक।",
+      "pa": "ਸਥਾਨਕ ਫਾਰਮੇਸੀਆਂ 'ਤੇ ਸਟਾਕ ਦੇ ਰੀਅਲ-ਟਾਈਮ ਅਪਡੇਟਸ। QR- ਸਮਰਥਿਤ ਨੁਸਖ਼ਾ ਸਿੰਕ।"
+    },
+    "2_title": {
+      "en": "Symptom Checker",
+      "hi": "लक्षण जांच",
+      "pa": "ਲੱਛਣ ਜਾਂਚਕਰਤਾ"
+    },
+    "2_description": {
+      "en": "AI-guided first-aid triage. Optimized for low-bandwidth rural areas.",
+      "hi": "एआई-निर्देशित प्राथमिक चिकित्सा ट्राइएज। कम-बैंडविड्थ वाले ग्रामीण क्षेत्रों के लिए अनुकूलित।",
+      "pa": "AI- ਮਾਰਗਦਰਸ਼ਨ ਵਾਲਾ ਫਸਟ-ਏਡ ਟ੍ਰਾਈਜ। ਘੱਟ-ਬੈਂਡਵਿਡਥ ਵਾਲੇ ਪੇਂਡੂ ਖੇਤਰਾਂ ਲਈ ਅਨੁਕੂਲਿਤ।"
+    },
+    "3_title": {
+      "en": "Digital Health Records",
+      "hi": "डिजिटल स्वास्थ्य रिकॉर्ड",
+      "pa": "ਡਿਜੀਟਲ ਸਿਹਤ ਰਿਕਾਰਡ"
+    },
+    "3_description": {
+      "en": "Patient records stored securely. Offline access with auto-sync later.",
+      "hi": "रोगी रिकॉर्ड सुरक्षित रूप से संग्रहीत। बाद में ऑटो-सिंक के साथ ऑफ़लाइन पहुंच।",
+      "pa": "ਮਰੀਜ਼ ਦੇ ਰਿਕਾਰਡ ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਸਟੋਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ। ਬਾਅਦ ਵਿੱਚ ਆਟੋ-ਸਿੰਕ ਨਾਲ ਔਫਲਾਈਨ ਪਹੁੰਚ।"
+    },
+    "4_title": {
+      "en": "Emergency Services",
+      "hi": "आपातकालीन सेवाएँ",
+      "pa": "ਐਮਰਜੈਂਸੀ ਸੇਵਾਵਾਂ"
+    },
+    "4_description": {
+      "en": "SOS button to alert doctors instantly. Location + patient details forwarded.",
+      "hi": "डॉक्टरों को तुरंत सचेत करने के लिए एसओएस बटन। स्थान + रोगी विवरण अग्रेषित।",
+      "pa": "ਡਾਕਟਰਾਂ ਨੂੰ ਤੁਰੰਤ ਸੁਚੇਤ ਕਰਨ ਲਈ SOS ਬਟਨ। ਸਥਾਨ + ਮਰੀਜ਼ ਦੇ ਵੇਰਵੇ ਅੱਗੇ ਭੇਜੇ ਗਏ।"
+    },
+    "5_title": {
+      "en": "Reports & Analytics",
+      "hi": "रिपोर्ट और विश्लेषण",
+      "pa": "ਰਿਪੋਰਟਾਂ ਅਤੇ ਵਿਸ਼ਲੇਸ਼ਣ"
+    },
+    "5_description": {
+      "en": "Track consultations, medicine usage. Institution dashboards for insights.",
+      "hi": "परामर्श, दवा के उपयोग को ट्रैक करें। अंतर्दृष्टि के लिए संस्थान डैशबोर्ड।",
+      "pa": "ਸਲਾਹ-ਮਸ਼ਵਰੇ, ਦਵਾਈਆਂ ਦੀ ਵਰਤੋਂ ਨੂੰ ਟਰੈਕ ਕਰੋ। ਸੰਸਥਾਗਤ ਡੈਸ਼ਬੋਰਡਾਂ ਲਈ ਸੂਝ।"
+    }
+  },
+  "how_it_works": {
+    "en": "How It Works",
+    "hi": "यह कैसे काम करता है",
+    "pa": "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ"
+  },
+  "how_it_works_steps": {
+    "0_title": { "en": "Register", "hi": "पंजीकरण", "pa": "ਰਜਿਸਟਰ" },
+    "0_description": { "en": "Sign up with phone OTP. Select preferred language.", "hi": "फोन ओटीपी के साथ साइन अप करें। पसंदीदा भाषा चुनें।", "pa": "ਫੋਨ OTP ਨਾਲ ਸਾਈਨ ਅੱਪ ਕਰੋ। ਪਸੰਦੀਦਾ ਭਾਸ਼ਾ ਚੁਣੋ।" },
+    "1_title": { "en": "Enter Symptoms", "hi": "लक्षण दर्ज करें", "pa": "ਲੱਛਣ ਦਰਜ ਕਰੋ" },
+    "1_description": { "en": "Choose from pictograms or use voice input. AI triage suggests next step.", "hi": "चित्रलेखों में से चुनें या वॉयस इनपुट का उपयोग करें। एआई ट्राइएज अगला कदम सुझाता है।", "pa": "ਪਿਕਟੋਗ੍ਰਾਮ ਤੋਂ ਚੁਣੋ ਜਾਂ ਵੌਇਸ ਇਨਪੁਟ ਦੀ ਵਰਤੋਂ ਕਰੋ। AI ਟ੍ਰਾਈਜ ਅਗਲਾ ਕਦਮ ਸੁਝਾਉਂਦਾ ਹੈ।" },
+    "2_title": { "en": "Book Consultation", "hi": "परामर्श बुक करें", "pa": "ਸਲਾਹ-ਮਸ਼ਵਰਾ ਬੁੱਕ ਕਰੋ" },
+    "2_description": { "en": "Choose doctor/institution. Offline-first appointment booking.", "hi": "डॉक्टर/संस्थान चुनें। ऑफ़लाइन-प्रथम नियुक्ति बुकिंग।", "pa": "ਡਾਕਟਰ/ਸੰਸਥਾ ਚੁਣੋ। ਔਫਲਾਈਨ-ਪਹਿਲਾਂ ਮੁਲਾਕਾਤ ਬੁਕਿੰਗ।" },
+    "3_title": { "en": "Get Prescription", "hi": "प्रिस्क्रिप्शन प्राप्त करें", "pa": "ਨੁਸਖ਼ਾ ਪ੍ਰਾਪਤ ਕਰੋ" },
+    "3_description": { "en": "Doctor issues QR-enabled prescription. Viewable offline + printable.", "hi": "डॉक्टर क्यूआर-सक्षम पर्चे जारी करता है। ऑफ़लाइन + प्रिंट करने योग्य।", "pa": "ਡਾਕਟਰ QR- ਸਮਰਥਿਤ ਨੁਸਖ਼ਾ ਜਾਰੀ ਕਰਦਾ ਹੈ। ਔਫਲਾਈਨ + ਛਪਣਯੋਗ ਦੇਖਣਯੋਗ।" },
+    "4_title": { "en": "Collect Medicines", "hi": "दवा प्राप्त करें", "pa": "ਦਵਾਈਆਂ ਇਕੱਠੀਆਂ ਕਰੋ" },
+    "4_description": { "en": "Nearby pharmacy stock updates. Show QR to collect medicines.", "hi": "आस-पास की फार्मेसी स्टॉक अपडेट। दवाएं लेने के लिए क्यूआर दिखाएं।", "pa": "ਨੇੜਲੇ ਫਾਰਮੇਸੀ ਸਟਾਕ ਅਪਡੇਟਸ। ਦਵਾਈਆਂ ਲੈਣ ਲਈ QR ਦਿਖਾਓ।" },
+    "5_title": { "en": "Emergency Help", "hi": "आपातकालीन सहायता", "pa": "ਐਮਰਜੈਂਸੀ ਮਦਦ" },
+    "5_description": { "en": "SOS alert to doctors & hospital. Sends location + patient ID instantly.", "hi": "डॉक्टरों और अस्पताल को एसओएस अलर्ट। तुरंत स्थान + रोगी आईडी भेजता है।", "pa": "ਡਾਕਟਰਾਂ ਅਤੇ ਹਸਪਤਾਲ ਨੂੰ SOS ਚੇਤਾਵਨੀ। ਸਥਾਨ + ਮਰੀਜ਼ ਦੀ ID ਤੁਰੰਤ ਭੇਜਦਾ ਹੈ।" }
+  },
+  "learn_more_title": {
+    "en": "Learn More",
+    "hi": " और जानें",
+    "pa": "ਹੋਰ ਜਾਣੋ"
+  },
+  "learn_more_cards": {
+    "0_title": { "en": "About Telemedicine", "hi": "टेलीमेडिसिन के बारे में", "pa": "ਟੈਲੀਮੈਡੀਸਨ ਬਾਰੇ" },
+    "0_description": { "en": "Saves travel time and connects you with doctors remotely.", "hi": "यात्रा के समय की बचत करता है और आपको दूर से डॉक्टरों से जोड़ता है।", "pa": "ਯਾਤਰਾ ਦੇ ਸਮੇਂ ਦੀ ਬਚਤ ਕਰਦਾ ਹੈ ਅਤੇ ਤੁਹਾਨੂੰ ਰਿਮੋਟ ਤੋਂ ਡਾਕਟਰਾਂ ਨਾਲ ਜੋੜਦਾ ਹੈ।" },
+    "1_title": { "en": "Privacy & Security", "hi": "गोपनीयता और सुरक्षा", "pa": "ਗੋਪਨੀਯਤਾ ਅਤੇ ਸੁਰੱਖਿਆ" },
+    "1_description": { "en": "All records are encrypted and stored securely with your consent.", "hi": "सभी रिकॉर्ड एन्क्रिप्ट किए गए हैं और आपकी सहमति से सुरक्षित रूप से संग्रहीत हैं।", "pa": "ਸਾਰੇ ਰਿਕਾਰਡ ਐਨਕ੍ਰਿਪਟ ਕੀਤੇ ਗਏ ਹਨ ਅਤੇ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਨਾਲ ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਸਟੋਰ ਕੀਤੇ ਗਏ ਹਨ।" },
+    "2_title": { "en": "FAQs", "hi": "अक्सर पूछे जाने वाले प्रश्न", "pa": "ਅਕਸਰ ਪੁੱਛੇ ਜਾਂਦੇ ਸਵਾਲ" },
+    "2_description": { "en": "Learn how to book appointments and use the app offline.", "hi": "अपॉइंटमेंट बुक करना और ऐप को ऑफ़लाइन उपयोग करना सीखें।", "pa": "ਅਪਾਇੰਟਮੈਂਟ ਬੁੱਕ ਕਰਨਾ ਅਤੇ ਐਪ ਨੂੰ ਔਫਲਾਈਨ ਵਰਤਣਾ ਸਿੱਖੋ।" },
+    "3_title": { "en": "Benefits for Patients", "hi": "मरीजों के फायदे", "pa": "ਮਰੀਜ਼ਾਂ ਲਈ ਲਾਭ" },
+    "3_description": { "en": "Quick access to healthcare, lower costs, and better medicine access.", "hi": "स्वास्थ्य सेवा तक त्वरित पहुंच, कम लागत और बेहतर दवा पहुंच।", "pa": "ਸਿਹਤ ਸੰਭਾਲ ਤੱਕ ਤੇਜ਼ ਪਹੁੰਚ, ਘੱਟ ਲਾਗਤਾਂ, ਅਤੇ ਬਿਹਤਰ ਦਵਾਈ ਪਹੁੰਚ।" },
+    "4_title": { "en": "Benefits for Institutions", "hi": "संस्थानों के फायदे", "pa": "ਸੰਸਥਾਵਾਂ ਲਈ ਲਾਭ" },
+    "4_description": { "en": "Streamlined patient management and digital prescriptions.", "hi": "सुव्यवस्थित रोगी प्रबंधन और डिजिटल नुस्खे।", "pa": "ਸੁਚਾਰੂ ਮਰੀਜ਼ ਪ੍ਰਬੰਧਨ ਅਤੇ ਡਿਜੀਟਲ ਨੁਸਖੇ।" },
+    "5_title": { "en": "Offline-First Advantage", "hi": "ऑफ़लाइन-फर्स्ट सुविधा", "pa": "ਔਫਲਾਈਨ-ਪਹਿਲਾਂ ਲਾਭ" },
+    "5_description": { "en": "Works with poor connectivity and syncs when back online.", "hi": "खराब कनेक्टिविटी के साथ काम करता है और वापस ऑनलाइन होने पर सिंक हो जाता है।", "pa": "ਮਾੜੀ ਕਨੈਕਟੀਵਿਟੀ ਨਾਲ ਕੰਮ ਕਰਦਾ ਹੈ ਅਤੇ ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ ਸਿੰਕ ਹੁੰਦਾ ਹੈ।" }
+  },
+  "doctor_dashboard": {
+    "title": { "en": "Doctor's Dashboard", "hi": "डॉक्टर का डैशबोर्ड", "pa": "ਡਾਕਟਰ ਦਾ ਡੈਸ਼ਬੋਰਡ" },
+    "subtitle": { "en": "Manage your appointments, prescriptions, and patient interactions.", "hi": "अपनी नियुक्तियों, नुस्खों और रोगी की बातचीत को प्रबंधित करें।", "pa": "ਆਪਣੀਆਂ ਮੁਲਾਕਾਤਾਂ, ਨੁਸਖਿਆਂ ਅਤੇ ਮਰੀਜ਼ਾਂ ਨਾਲ ਗੱਲਬਾਤ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ।" },
+    "appointments_title": { "en": "Today's Appointments", "hi": "आज की नियुक्तियाँ", "pa": "ਅੱਜ ਦੀਆਂ ਮੁਲਾਕਾਤਾਂ" },
+    "emergency_title": { "en": "Emergency", "hi": "आपातकालीन", "pa": "ਐਮਰਜੈਂਸੀ" },
+    "emergency_desc": { "en": "A patient requires immediate attention.", "hi": "एक मरीज को तत्काल ध्यान देने की आवश्यकता है।", "pa": "ਇੱਕ ਮਰੀਜ਼ ਨੂੰ ਤੁਰੰਤ ਧਿਆਨ ਦੇਣ ਦੀ ਲੋੜ ਹੈ।" },
+    "respond_now": { "en": "Respond Now", "hi": "अभी जवाब दें", "pa": "ਹੁਣੇ ਜਵਾਬ ਦਿਓ" },
+    "prescriptions_title": { "en": "Prescriptions", "hi": "नुस्खे", "pa": "ਨੁਸਖੇ" },
+    "view_all_prescriptions": { "en": "View All Prescriptions", "hi": "सभी नुस्खे देखें", "pa": "ਸਾਰੇ ਨੁਸਖੇ ਵੇਖੋ" }
+  },
+  "view_all": { "en": "View All", "hi": "सभी देखें", "pa": "ਸਾਰੇ ਵੇਖੋ" },
+  "table": {
+    "patient": { "en": "Patient", "hi": "मरीज़", "pa": "ਮਰੀਜ਼" },
+    "time": { "en": "Time", "hi": "समय", "pa": "ਸਮਾਂ" },
+    "type": { "en": "Type", "hi": "प्रकार", "pa": "ਕਿਸਮ" },
+    "actions": { "en": "Actions", "hi": "कार्रवाई", "pa": "ਕਾਰਵਾਈਆਂ" }
+  },
+  "status": {
+    "confirmed": { "en": "Confirmed", "hi": "पुष्टि", "pa": "ਪੁਸ਼ਟੀ ਹੋਈ" },
+    "pending": { "en": "Pending", "hi": "लंबित", "pa": "ਬਕਾਇਆ" },
+    "completed": { "en": "Completed", "hi": "पूर्ण", "pa": "ਪੂਰਾ ਹੋਇਆ" },
+    "filled": { "en": "Filled", "hi": "भरा हुआ", "pa": "ਭਰਿਆ ਹੋਇਆ" }
+  },
+  "registration_form": {
+    "title": { "en": "Registration Form", "hi": "पंजीकरण फॉर्म", "pa": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਫਾਰਮ" },
+    "desc": { "en": "Create your account to access our services.", "hi": "हमारी सेवाओं तक पहुँचने के लिए अपना खाता बनाएँ।", "pa": "ਸਾਡੀਆਂ ਸੇਵਾਵਾਂ ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ।" },
+    "full_name_label": { "en": "Full Name", "hi": "पूरा नाम", "pa": "ਪੂਰਾ ਨਾਮ" },
+    "name_placeholder": { "en": "Enter your full name", "hi": "अपना पूरा नाम भरें", "pa": "ਆਪਣਾ ਪੂਰਾ ਨਾਮ ਦਰਜ ਕਰੋ" },
+    "phone_number_label": { "en": "Phone Number", "hi": "फ़ोन नंबर", "pa": "ਫੋਨ ਨੰਬਰ" },
+    "otp_label": { "en": "Enter OTP", "hi": "ओटीपी दर्ज करें", "pa": "OTP ਦਰਜ ਕਰੋ" },
+    "otp_placeholder": { "en": "Enter OTP", "hi": "OTP दर्ज करें", "pa": "OTP ਦਰਜ ਕਰੋ" },
+    "send_otp": { "en": "Send OTP", "hi": "ओटीपी भेजें", "pa": "OTP ਭੇਜੋ" },
+    "verify_otp": { "en": "Verify OTP", "hi": "ओटीपी सत्यापित करें", "pa": "OTP ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ" },
+    "verifying_otp": { "en": "Verifying...", "hi": "सत्यापित हो रहा है...", "pa": "ਤਸਦੀਕ ਕਰ ਰਿਹਾ ਹੈ..." },
+    "or": { "en": "OR", "hi": "या", "pa": "ਜਾਂ" },
+    "google_signin": { "en": "Sign in with Google", "hi": "Google से साइन इन करें", "pa": "Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ" }
+  },
+  "toast": {
+    "request_queued": { "en": "Request Queued", "hi": "अनुरोध कतार में है", "pa": "ਬੇਨਤੀ ਕਤਾਰ ਵਿੱਚ ਹੈ" },
+    "emergency_pending": { "en": "Emergency alert is pending and will be sent when you're online.", "hi": "आपातकालीन चेतावनी लंबित है और आपके ऑनलाइन होने पर भेजी जाएगी।", "pa": "ਐਮਰਜੈਂਸੀ ਚੇਤਾਵਨੀ ਲੰਬਿਤ ਹੈ ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਔਨਲਾਈਨ ਹੋਵੋਗੇ ਤਾਂ ਭੇਜੀ ਜਾਵੇਗੀ।" },
+    "error": { "en": "Error", "hi": "त्रुटि", "pa": "ਗਲਤੀ" },
+    "emergency_queue_failed": { "en": "Could not queue emergency request.", "hi": "आपातकालीन अनुरोध को कतार में नहीं लगाया जा सका।", "pa": "ਐਮਰਜੈਂਸੀ ਬੇਨਤੀ ਨੂੰ ਕਤਾਰ ਵਿੱਚ ਨਹੀਂ ਲਗਾਇਆ ਜਾ ਸਕਿਆ।" },
+    "feature_not_supported": { "en": "Feature Not Supported", "hi": "सुविधा समर्थित नहीं है", "pa": "ਵਿਸ਼ੇਸ਼ਤਾ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ" },
+    "background_sync_not_supported": { "en": "Background sync is not supported in your browser.", "hi": "आपके ब्राउज़र में बैकग्राउंड सिंक समर्थित नहीं है।", "pa": "ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਬੈਕਗ੍ਰਾਊਂਡ ਸਿੰਕ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ।" },
+    "back_online": { "en": "Back Online!", "hi": "वापस ऑनलाइन!", "pa": "ਵਾਪਸ ਔਨਲਾਈਨ!" },
+    "sending_emergency_alert": { "en": "Sending emergency alert...", "hi": "आपातकालीन चेतावनी भेज रहा हूँ...", "pa": "ਐਮਰਜੈਂਸੀ ਚੇਤਾਵਨੀ ਭੇਜ ਰਿਹਾ ਹੈ..." },
+    "success": { "en": "Success", "hi": "सफलता", "pa": "ਸਫਲਤਾ" },
+    "emergency_sent": { "en": "Emergency alert sent successfully!", "hi": "आपातकालीन चेतावनी सफलतापूर्वक भेजी गई!", "pa": "ਐਮਰਜੈਂਸੀ ਚੇਤਾਵਨੀ ਸਫਲਤਾਪੂਰਵਕ ਭੇਜੀ ਗਈ!" },
+    "invalid_name": { "en": "Invalid Name", "hi": "अमान्य नाम", "pa": "ਅਵੈਧ ਨਾਮ" },
+    "enter_full_name": { "en": "Please enter your full name.", "hi": "कृपया अपना पूरा नाम दर्ज करें।", "pa": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਪੂਰਾ ਨਾਮ ਦਰਜ ਕਰੋ।" },
+    "invalid_phone": { "en": "Invalid Phone Number", "hi": "अमान्य फ़ोन नंबर", "pa": "ਅਵੈਧ ਫ਼ੋਨ ਨੰਬਰ" },
+    "invalid_phone_desc": { "en": "Please enter a valid phone number with a country code (e.g., +91...)", "hi": "कृपया देश कोड के साथ एक वैध फ़ोन नंबर दर्ज करें (जैसे, +91...)", "pa": "ਕਿਰਪਾ ਕਰਕੇ ਦੇਸ਼ ਦੇ ਕੋਡ ਨਾਲ ਇੱਕ ਵੈਧ ਫ਼ੋਨ ਨੰਬਰ ਦਰਜ ਕਰੋ (ਉਦਾਹਰਨ ਲਈ, +91...)" },
+    "otp_sent_title": { "en": "OTP Sent", "hi": "ओटीपी भेजा गया", "pa": "OTP ਭੇਜਿਆ ਗਿਆ" },
+    "otp_sent": { "en": "An OTP has been sent to your phone number.", "hi": "आपके फ़ोन नंबर पर एक ओटीपी भेजा गया है।", "pa": "ਤੁਹਾਡੇ ਫ਼ੋਨ ਨੰਬਰ 'ਤੇ ਇੱਕ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ।" },
+    "otp_failed": { "en": "Failed to send OTP", "hi": "ओटीपी भेजने में विफल", "pa": "OTP ਭੇਜਣ ਵਿੱਚ ਅਸਫਲ" },
+    "offline": { "en": "You are offline", "hi": "आप ऑफ़लाइन हैं", "pa": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ" },
+    "registration_queued": { "en": "Your registration request is queued and will be processed when you're back online.", "hi": "आपका पंजीकरण अनुरोध कतार में है और आपके वापस ऑनलाइन होने पर संसाधित किया जाएगा।", "pa": "ਤੁਹਾਡੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਬੇਨਤੀ ਕਤਾਰ ਵਿੱਚ ਹੈ ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਵੋਗੇ ਤਾਂ ਇਸ 'ਤੇ ਕਾਰਵਾਈ ਕੀਤੀ ਜਾਵੇਗੀ।" },
+    "attempting_otp": { "en": "Attempting to send OTP...", "hi": "ओटीपी भेजने का प्रयास किया जा रहा है...", "pa": "OTP ਭੇਜਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰ ਰਿਹਾ ਹੈ..." },
+    "invalid_otp_title": { "en": "Invalid OTP", "hi": "अमान्य ओटीपी", "pa": "ਅਵੈਧ OTP" },
+    "invalid_otp": { "en": "Please enter the 6-digit OTP.", "hi": "कृपया 6-अंकीय ओटीपी दर्ज करें।", "pa": "ਕਿਰਪਾ ਕਰਕੇ 6-ਅੰਕਾਂ ਵਾਲਾ OTP ਦਰਜ ਕਰੋ।" },
+    "registration_success": { "en": "You have been successfully registered and signed in!", "hi": "आप सफलतापूर्वक पंजीकृत और साइन इन हो गए हैं!", "pa": "ਤੁਸੀਂ ਸਫਲਤਾਪੂਰਵਕ ਰਜਿਸਟਰ ਅਤੇ ਸਾਈਨ ਇਨ ਹੋ ਗਏ ਹੋ!" },
+    "login_failed_title": { "en": "Login Failed", "hi": "लॉगिन विफल", "pa": "ਲਾਗਇਨ ਅਸਫਲ" },
+    "login_failed": { "en": "Invalid OTP or an error occurred. Please try again.", "hi": "अमान्य ओटीपी या कोई त्रुटि हुई। कृपया पुन: प्रयास करें।", "pa": "ਅਵੈਧ OTP ਜਾਂ ਕੋਈ ਗਲਤੀ ਹੋਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।" },
+    "welcome": { "en": "Welcome", "hi": "स्वागत है", "pa": "ਜੀ ਆਇਆਂ ਨੂੰ" },
+    "google_signin_failed": { "en": "Google Sign-In Failed", "hi": "Google साइन-इन विफल", "pa": "Google ਸਾਈਨ-ਇਨ ਅਸਫਲ" }
+  }
+}

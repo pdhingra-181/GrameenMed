@@ -8,6 +8,7 @@ import { Calendar, ClipboardList, Siren, Video, Phone, MessageSquare } from 'luc
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/hooks/use-language';
 
 const appointments = [
   {
@@ -65,6 +66,7 @@ const prescriptions = [
 
 export default function DoctorDashboard() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [emergencyStatus, setEmergencyStatus] = useState<'synced' | 'pending' | null>(null);
 
   const handleEmergency = async () => {
@@ -76,21 +78,21 @@ export default function DoctorDashboard() {
         await registration.sync.register('sync-emergency');
         setEmergencyStatus('pending');
         toast({
-          title: "Request Queued",
-          description: "Emergency alert is pending and will be sent when you're online.",
+          title: t('toast_request_queued'),
+          description: t('toast_emergency_pending'),
         });
       } catch (error) {
         console.error('Background sync registration failed:', error);
         toast({
-          title: "Error",
-          description: "Could not queue emergency request.",
+          title: t('toast_error'),
+          description: t('toast_emergency_queue_failed'),
           variant: "destructive",
         });
       }
     } else {
        toast({
-        title: "Feature Not Supported",
-        description: "Background sync is not supported in your browser.",
+        title: t('toast_feature_not_supported'),
+        description: t('toast_background_sync_not_supported'),
         variant: "destructive",
       });
     }
@@ -101,8 +103,8 @@ export default function DoctorDashboard() {
         if (event.data.type === 'sync' && event.data.tag === 'sync-emergency') {
             console.log('Sync event received from service worker for emergency.');
             toast({
-                title: "Back Online!",
-                description: "Sending emergency alert...",
+                title: t('toast_back_online'),
+                description: t('toast_sending_emergency_alert'),
             });
             // Here you would typically have a function to actually send the request
             // For now, we'll just simulate success
@@ -113,8 +115,8 @@ export default function DoctorDashboard() {
                 setEmergencyStatus('synced');
                 localStorage.removeItem('emergency_request_doctor');
                  toast({
-                    title: "Success",
-                    description: "Emergency alert sent successfully!",
+                    title: t('toast_success'),
+                    description: t('toast_emergency_sent'),
                 });
             }
         }
@@ -123,15 +125,15 @@ export default function DoctorDashboard() {
     return () => {
         navigator.serviceWorker.removeEventListener('message', handleSyncMessage);
     }
-  }, [toast]);
+  }, [toast, t]);
 
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8">
       <div className="container mx-auto">
         <header className="mb-8">
-          <h1 className="text-4xl font-bold">Doctor's Dashboard</h1>
-          <p className="text-lg text-foreground/80">Manage your appointments, prescriptions, and patient interactions.</p>
+          <h1 className="text-4xl font-bold">{t('doctor_dashboard_title')}</h1>
+          <p className="text-lg text-foreground/80">{t('doctor_dashboard_subtitle')}</p>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -140,18 +142,18 @@ export default function DoctorDashboard() {
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-2xl">
                   <Calendar className="h-6 w-6" />
-                  Today's Appointments (आज की नियुक्तियाँ)
+                  {t('doctor_appointments_title')}
                 </CardTitle>
-                <Button variant="outline">View All</Button>
+                <Button variant="outline">{t('view_all')}</Button>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Patient (मरीज़)</TableHead>
-                      <TableHead>Time (समय)</TableHead>
-                      <TableHead>Type (प्रकार)</TableHead>
-                      <TableHead>Actions (कार्रवाई)</TableHead>
+                      <TableHead>{t('table_patient')}</TableHead>
+                      <TableHead>{t('table_time')}</TableHead>
+                      <TableHead>{t('table_type')}</TableHead>
+                      <TableHead>{t('table_actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -169,7 +171,7 @@ export default function DoctorDashboard() {
                         <TableCell>{appt.time}</TableCell>
                         <TableCell>
                           <Badge variant={appt.status === 'Confirmed' ? 'default' : appt.status === 'Pending' ? 'secondary' : 'outline'} className="capitalize">
-                            {appt.status}
+                            {t(`status_${appt.status.toLowerCase()}`)}
                           </Badge>
                         </TableCell>
                         <TableCell className="flex gap-2">
@@ -196,11 +198,11 @@ export default function DoctorDashboard() {
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-2xl">
                   <Siren className="h-6 w-6 text-destructive" />
-                  Emergency (आपातकालीन)
+                  {t('emergency_title')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="mb-4 text-foreground/80">A patient requires immediate attention.</p>
+                <p className="mb-4 text-foreground/80">{t('emergency_desc')}</p>
                 <div className="flex items-center gap-3 mb-4">
                     <Avatar>
                         <AvatarImage src="/placeholder.svg" alt="Vikram Singh" />
@@ -212,7 +214,7 @@ export default function DoctorDashboard() {
               <CardFooter className="flex-col gap-2">
                  <div className="flex w-full items-center gap-2">
                     <Button className="w-full bg-destructive hover:bg-destructive/90 text-destructive-foreground" onClick={handleEmergency}>
-                        Respond Now
+                        {t('respond_now')}
                     </Button>
                     {emergencyStatus === 'pending' && <span title="Pending">⏳</span>}
                     {emergencyStatus === 'synced' && <span title="Synced">✔️</span>}
@@ -224,7 +226,7 @@ export default function DoctorDashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-2xl">
                   <ClipboardList className="h-6 w-6" />
-                  Prescriptions (नुस्खे)
+                  {t('prescriptions_title')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -235,13 +237,13 @@ export default function DoctorDashboard() {
                                 <p className="font-semibold">{p.patient}</p>
                                 <p className="text-sm text-foreground/70">{p.id} - {p.date}</p>
                             </div>
-                            <Badge variant={p.status === 'Filled' ? 'default' : 'secondary'}>{p.status}</Badge>
+                            <Badge variant={p.status === 'Filled' ? 'default' : 'secondary'}>{t(`status_${p.status.toLowerCase()}`)}</Badge>
                         </div>
                     ))}
                 </div>
               </CardContent>
               <CardFooter>
-                 <Button variant="outline" className="w-full">View All Prescriptions</Button>
+                 <Button variant="outline" className="w-full">{t('view_all_prescriptions')}</Button>
               </CardFooter>
             </Card>
           </div>

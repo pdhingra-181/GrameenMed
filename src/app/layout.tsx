@@ -4,6 +4,8 @@ import { Header } from '@/components/header';
 import { Toaster } from '@/components/ui/toaster';
 import { OfflineIndicator } from '@/components/offline-indicator';
 import { ServiceWorkerRegistrar } from '@/components/service-worker-registrar';
+import { LanguageProvider } from '@/hooks/use-language';
+import { LanguageToggle } from '@/components/language-toggle';
 
 
 export const metadata: Metadata = {
@@ -26,13 +28,16 @@ export default function RootLayout({
         <meta name="theme-color" content="#E0FFFF" />
       </head>
       <body className="font-body antialiased min-h-screen bg-background">
-        <ServiceWorkerRegistrar />
-        <OfflineIndicator />
-        <div className="relative flex min-h-dvh flex-col">
-          <Header />
-          <main className="flex-1 pt-10">{children}</main>
-        </div>
-        <Toaster />
+        <LanguageProvider>
+          <ServiceWorkerRegistrar />
+          <OfflineIndicator />
+          <div className="relative flex min-h-dvh flex-col">
+            <Header />
+            <main className="flex-1 pt-10">{children}</main>
+          </div>
+          <LanguageToggle />
+          <Toaster />
+        </LanguageProvider>
       </body>
     </html>
   );

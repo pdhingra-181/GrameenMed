@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -13,12 +12,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Mic } from "lucide-react";
 import { useState, useEffect } from "react";
 import { auth } from "@/lib/firebase";
 import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
+import { useLanguage } from "@/hooks/use-language";
 
 // Extend window type to include recaptchaVerifier
 declare global {
@@ -46,10 +46,9 @@ export default function RegistrationPage() {
   const [otp, setOtp] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [namePlaceholder, setNamePlaceholder] = useState("Enter your full name");
-  const [otpPlaceholder, setOtpPlaceholder] = useState("Enter OTP");
   const { toast } = useToast();
   const router = useRouter();
+  const { t, language, speak } = useLanguage();
   const [syncStatus, setSyncStatus] = useState<'synced' | 'pending' | null>(null);
 
 
@@ -80,47 +79,23 @@ export default function RegistrationPage() {
     localStorage.setItem('registration_phone', phoneNumber);
   }, [phoneNumber]);
   
-  useEffect(() => {
-    if (!isOtpSent) {
-      const placeholders = ["Enter your full name", "अपना पूरा नाम भरें"];
-      let currentIndex = 0;
-      const intervalId = setInterval(() => {
-        currentIndex = (currentIndex + 1) % placeholders.length;
-        setNamePlaceholder(placeholders[currentIndex]);
-      }, 2000);
-
-      return () => clearInterval(intervalId);
-    }
-  }, [isOtpSent]);
-
-  useEffect(() => {
-    if (isOtpSent) {
-      const placeholders = ["Enter OTP", "OTP दर्ज करें"];
-      let currentIndex = 0;
-      const intervalId = setInterval(() => {
-        currentIndex = (currentIndex + 1) % placeholders.length;
-        setOtpPlaceholder(placeholders[currentIndex]);
-      }, 2000);
-
-      return () => clearInterval(intervalId);
-    }
-  }, [isOtpSent]);
-
   const performRegistration = async () => {
      if (!name.trim()) {
       toast({
-        title: "Invalid Name",
-        description: "Please enter your full name.",
+        title: t('toast_invalid_name'),
+        description: t('toast_enter_full_name'),
         variant: "destructive",
       });
+      speak(t('toast_enter_full_name'));
       return false;
     }
     if (!phoneNumber || !/^\+[1-9]\d{1,14}$/.test(phoneNumber)) {
        toast({
-        title: "Invalid Phone Number",
-        description: "Please enter a valid phone number with a country code (e.g., +91...)",
+        title: t('toast_invalid_phone'),
+        description: t('toast_invalid_phone_desc'),
         variant: "destructive",
       });
+      speak(t('toast_invalid_phone_desc'));
       return false;
     }
 
@@ -135,18 +110,22 @@ export default function RegistrationPage() {
       const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
       window.confirmationResult = confirmationResult;
       setIsOtpSent(true);
+      const message = t('toast_otp_sent');
       toast({
-        title: "OTP Sent",
-        description: "An OTP has been sent to your phone number.",
+        title: t('toast_otp_sent_title'),
+        description: message,
       });
+      speak(message);
       return true;
     } catch (error: any) {
       console.error("Error sending OTP:", error);
+      const message = `${t('toast_otp_failed')}: ${error.message}`;
       toast({
-        title: "Error",
-        description: `Failed to send OTP: ${error.message}`,
+        title: t('toast_error'),
+        description: message,
         variant: "destructive",
       });
+      speak(message);
       return false;
     }
   }
@@ -158,14 +137,14 @@ export default function RegistrationPage() {
                 swRegistration.sync.register('sync-registration');
                 setSyncStatus('pending');
                 toast({
-                    title: "You are offline",
-                    description: "Your registration request is queued and will be processed when you're back online.",
+                    title: t('toast_offline'),
+                    description: t('toast_registration_queued'),
                 });
             });
         } else {
             toast({
-                title: "Offline",
-                description: "You are currently offline and background sync is not supported.",
+                title: t('toast_offline'),
+                description: t('toast_background_sync_not_supported'),
                 variant: "destructive",
             });
         }
@@ -179,8 +158,8 @@ export default function RegistrationPage() {
         if (event.data.type === 'sync' && event.data.tag === 'sync-registration') {
             console.log('Sync event received from service worker for registration.');
             toast({
-                title: "Back Online!",
-                description: "Attempting to send OTP...",
+                title: t('toast_back_online'),
+                description: t('toast_attempting_otp'),
             });
             performRegistration().then(success => {
                 if (success) {
@@ -197,15 +176,17 @@ export default function RegistrationPage() {
     return () => {
         navigator.serviceWorker.removeEventListener('message', handleSyncMessage);
     }
-  }, []);
+  }, [t]);
 
   const handleVerifyOtp = async () => {
     if (!otp || otp.length !== 6) {
+      const message = t('toast_invalid_otp');
       toast({
-        title: "Invalid OTP",
-        description: "Please enter the 6-digit OTP.",
+        title: t('toast_invalid_otp_title'),
+        description: message,
         variant: "destructive",
       });
+      speak(message);
       return;
     }
 
@@ -216,19 +197,23 @@ export default function RegistrationPage() {
         const result = await confirmationResult.confirm(otp);
         const user = result.user;
         console.log("User signed in successfully:", user);
+        const message = t('toast_registration_success');
         toast({
-          title: "Success!",
-          description: "You have been successfully registered and signed in!",
+          title: t('toast_success'),
+          description: message,
         });
+        speak(message);
         router.push('/');
       }
     } catch (error: any) {
       console.error("Error verifying OTP:", error);
+       const message = t('toast_login_failed');
        toast({
-        title: "Login Failed",
-        description: `Invalid OTP or an error occurred. Please try again.`,
+        title: t('toast_login_failed_title'),
+        description: message,
         variant: "destructive",
       });
+      speak(message);
     } finally {
       setIsVerifying(false);
     }
@@ -240,10 +225,12 @@ export default function RegistrationPage() {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
       console.log("User signed in with Google successfully:", user);
+      const message = `${t('toast_welcome')}, ${user.displayName}!`;
       toast({
-        title: "Success!",
-        description: `Welcome, ${user.displayName}!`,
+        title: t('toast_success'),
+        description: message,
       });
+      speak(message);
       router.push('/');
     } catch (error: any) {
       if (error.code === 'auth/cancelled-popup-request') {
@@ -251,14 +238,24 @@ export default function RegistrationPage() {
         return;
       }
       console.error("Error with Google Sign-In:", error);
+      const message = error.message;
       toast({
-        title: "Google Sign-In Failed",
-        description: error.message,
+        title: t('toast_google_signin_failed'),
+        description: message,
         variant: "destructive",
       });
+      speak(message);
     }
   };
 
+  const handleVoiceInput = (setter: (value: string) => void) => {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = language;
+    recognition.onresult = (event) => {
+      setter(event.results[0][0].transcript);
+    };
+    recognition.start();
+  };
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-background p-4 sm:p-6 md:p-8">
@@ -268,9 +265,9 @@ export default function RegistrationPage() {
           <div className="flex justify-center mb-4">
             <UserPlus className="h-10 w-10 text-primary" />
           </div>
-          <CardTitle className="text-3xl">Registration Form</CardTitle>
+          <CardTitle className="text-3xl">{t('registration_form_title')}</CardTitle>
           <CardDescription className="text-lg">
-            Create your account to access our services.
+            {t('registration_form_desc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -278,17 +275,22 @@ export default function RegistrationPage() {
               {!isOtpSent ? (
                 <>
                   <div className="flex flex-col space-y-2">
-                    <Label htmlFor="name" className="text-lg">Full Name (पूरा नाम)</Label>
-                    <Input 
-                      id="name" 
-                      placeholder={namePlaceholder}
-                      className="text-lg p-4" 
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
+                    <Label htmlFor="name" className="text-lg">{t('full_name_label')}</Label>
+                    <div className="flex items-center gap-2">
+                        <Input 
+                          id="name" 
+                          placeholder={t('name_placeholder')}
+                          className="text-lg p-4" 
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                        />
+                        <Button variant="ghost" size="icon" onClick={() => handleVoiceInput(setName)}>
+                            <Mic className="h-5 w-5" />
+                        </Button>
+                    </div>
                   </div>
                   <div className="flex flex-col space-y-2">
-                    <Label htmlFor="phone" className="text-lg">Phone Number (फ़ोन नंबर)</Label>
+                    <Label htmlFor="phone" className="text-lg">{t('phone_number_label')}</Label>
                     <Input 
                       id="phone" 
                       placeholder="+91 12345 67890" 
@@ -300,14 +302,19 @@ export default function RegistrationPage() {
                 </>
               ) : (
                 <div className="flex flex-col space-y-2">
-                  <Label htmlFor="otp" className="text-lg">Enter OTP (ओटीपी दर्ज करें)</Label>
-                  <Input 
-                    id="otp" 
-                    placeholder={otpPlaceholder} 
-                    className="text-lg p-4" 
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                  />
+                  <Label htmlFor="otp" className="text-lg">{t('otp_label')}</Label>
+                   <div className="flex items-center gap-2">
+                        <Input 
+                            id="otp" 
+                            placeholder={t('otp_placeholder')} 
+                            className="text-lg p-4" 
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                        />
+                         <Button variant="ghost" size="icon" onClick={() => handleVoiceInput(setOtp)}>
+                            <Mic className="h-5 w-5" />
+                        </Button>
+                    </div>
                 </div>
               )}
             </div>
@@ -315,10 +322,10 @@ export default function RegistrationPage() {
         <CardFooter className="flex-col gap-4">
             <div className="flex items-center w-full gap-2">
               {!isOtpSent ? (
-                <Button className="w-full text-lg p-6" onClick={handleSendOtp}>Send OTP</Button>
+                <Button className="w-full text-lg p-6" onClick={handleSendOtp}>{t('send_otp')}</Button>
               ) : (
                 <Button className="w-full text-lg p-6" onClick={handleVerifyOtp} disabled={isVerifying}>
-                  {isVerifying ? 'Verifying...' : 'Verify OTP'}
+                  {isVerifying ? t('verifying_otp') : t('verify_otp')}
                 </Button>
               )}
               {syncStatus === 'pending' && <span title="Pending">⏳</span>}
@@ -327,12 +334,12 @@ export default function RegistrationPage() {
 
           <div className="relative w-full">
             <Separator className="my-2" />
-            <span className="absolute left-1/2 -translate-x-1/2 -translate-y-[18px] bg-card px-2 text-sm text-muted-foreground">OR</span>
+            <span className="absolute left-1/2 -translate-x-1/2 -translate-y-[18px] bg-card px-2 text-sm text-muted-foreground">{t('or')}</span>
           </div>
 
           <Button variant="outline" className="w-full text-lg p-6" onClick={handleGoogleSignIn}>
             <GoogleIcon className="mr-2 h-6 w-6" />
-            Sign in with Google
+            {t('google_signin')}
           </Button>
 
         </CardFooter>
