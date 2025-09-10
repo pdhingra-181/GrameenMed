@@ -46,6 +46,7 @@ export default function RegistrationPage() {
   const [otp, setOtp] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [namePlaceholder, setNamePlaceholder] = useState("Enter your full name");
   const [otpPlaceholder, setOtpPlaceholder] = useState("Enter OTP");
   const { toast } = useToast();
   const router = useRouter();
@@ -58,6 +59,19 @@ export default function RegistrationPage() {
       }
     });
   }, []);
+  
+  useEffect(() => {
+    if (!isOtpSent) {
+      const placeholders = ["Enter your full name", "अपना पूरा नाम भरें"];
+      let currentIndex = 0;
+      const intervalId = setInterval(() => {
+        currentIndex = (currentIndex + 1) % placeholders.length;
+        setNamePlaceholder(placeholders[currentIndex]);
+      }, 2000);
+
+      return () => clearInterval(intervalId);
+    }
+  }, [isOtpSent]);
 
   useEffect(() => {
     if (isOtpSent) {
@@ -191,7 +205,7 @@ export default function RegistrationPage() {
                     <Label htmlFor="name" className="text-lg">Full Name (पूरा नाम)</Label>
                     <Input 
                       id="name" 
-                      placeholder="Enter your full name" 
+                      placeholder={namePlaceholder}
                       className="text-lg p-4" 
                       value={name}
                       onChange={(e) => setName(e.target.value)}
