@@ -5,6 +5,14 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export function Header() {
+  const handleServicesClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const servicesSection = document.getElementById('services-section');
+    if (servicesSection) {
+      e.preventDefault();
+      servicesSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <header className="bg-transparent sticky top-0 z-50 w-full">
       <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
@@ -15,7 +23,7 @@ export function Header() {
           </h1>
         </div>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-foreground">
-          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
+          <Link href="/#services-section" onClick={handleServicesClick} className="hover:text-primary transition-colors" prefetch={false}>
             Services
           </Link>
           <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
