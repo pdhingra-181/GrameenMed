@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ export default function RegistrationPage() {
   const [otp, setOtp] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [otpPlaceholder, setOtpPlaceholder] = useState("Enter OTP");
   const { toast } = useToast();
   const router = useRouter();
 
@@ -56,6 +58,19 @@ export default function RegistrationPage() {
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (isOtpSent) {
+      const placeholders = ["Enter OTP", "OTP दर्ज करें"];
+      let currentIndex = 0;
+      const intervalId = setInterval(() => {
+        currentIndex = (currentIndex + 1) % placeholders.length;
+        setOtpPlaceholder(placeholders[currentIndex]);
+      }, 2000);
+
+      return () => clearInterval(intervalId);
+    }
+  }, [isOtpSent]);
 
   const handleSendOtp = async () => {
     if (!name.trim()) {
@@ -198,7 +213,7 @@ export default function RegistrationPage() {
                   <Label htmlFor="otp" className="text-lg">Enter OTP (ओटीपी दर्ज करें)</Label>
                   <Input 
                     id="otp" 
-                    placeholder="123456" 
+                    placeholder={otpPlaceholder} 
                     className="text-lg p-4" 
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
