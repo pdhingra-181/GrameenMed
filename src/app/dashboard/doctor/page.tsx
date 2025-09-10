@@ -6,6 +6,8 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@
 import { Badge } from '@/components/ui/badge';
 import { Calendar, ClipboardList, Siren, Video, Phone, MessageSquare } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const appointments = [
   {
@@ -62,6 +64,68 @@ const prescriptions = [
 ];
 
 export default function DoctorDashboard() {
+  const { toast } = useToast();
+  const [emergencyStatus, setEmergencyStatus] = useState<'synced' | 'pending' | null>(null);
+
+  const handleEmergency = async () => {
+     if ('serviceWorker' in navigator && 'SyncManager' in window) {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        // In a real app, you'd save more meaningful data
+        localStorage.setItem('emergency_request_doctor', JSON.stringify({ timestamp: new Date().toISOString(), doctor: 'Dr. John Doe' }));
+        await registration.sync.register('sync-emergency');
+        setEmergencyStatus('pending');
+        toast({
+          title: "Request Queued",
+          description: "Emergency alert is pending and will be sent when you're online.",
+        });
+      } catch (error) {
+        console.error('Background sync registration failed:', error);
+        toast({
+          title: "Error",
+          description: "Could not queue emergency request.",
+          variant: "destructive",
+        });
+      }
+    } else {
+       toast({
+        title: "Feature Not Supported",
+        description: "Background sync is not supported in your browser.",
+        variant: "destructive",
+      });
+    }
+  }
+
+  useEffect(() => {
+    const handleSyncMessage = (event: MessageEvent) => {
+        if (event.data.type === 'sync' && event.data.tag === 'sync-emergency') {
+            console.log('Sync event received from service worker for emergency.');
+            toast({
+                title: "Back Online!",
+                description: "Sending emergency alert...",
+            });
+            // Here you would typically have a function to actually send the request
+            // For now, we'll just simulate success
+            const emergencyData = localStorage.getItem('emergency_request_doctor');
+            if (emergencyData) {
+                console.log('Simulating sending emergency data:', emergencyData);
+                // After successful API call:
+                setEmergencyStatus('synced');
+                localStorage.removeItem('emergency_request_doctor');
+                 toast({
+                    title: "Success",
+                    description: "Emergency alert sent successfully!",
+                });
+            }
+        }
+    };
+    navigator.serviceWorker.addEventListener('message', handleSyncMessage);
+    return () => {
+        navigator.serviceWorker.removeEventListener('message', handleSyncMessage);
+    }
+  }, [toast]);
+
+
   return (
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8">
       <div className="container mx-auto">
@@ -145,10 +209,14 @@ export default function DoctorDashboard() {
                     <span className="font-medium">Vikram Singh</span>
                 </div>
               </CardContent>
-              <CardFooter>
-                 <Button className="w-full bg-destructive hover:bg-destructive/90 text-destructive-foreground">
-                    Respond Now
-                </Button>
+              <CardFooter className="flex-col gap-2">
+                 <div className="flex w-full items-center gap-2">
+                    <Button className="w-full bg-destructive hover:bg-destructive/90 text-destructive-foreground" onClick={handleEmergency}>
+                        Respond Now
+                    </Button>
+                    {emergencyStatus === 'pending' && <span title="Pending">⏳</span>}
+                    {emergencyStatus === 'synced' && <span title="Synced">✔️</span>}
+                 </div>
               </CardFooter>
             </Card>
 

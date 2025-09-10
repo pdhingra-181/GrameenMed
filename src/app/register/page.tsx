@@ -50,15 +50,35 @@ export default function RegistrationPage() {
   const [otpPlaceholder, setOtpPlaceholder] = useState("Enter OTP");
   const { toast } = useToast();
   const router = useRouter();
+  const [syncStatus, setSyncStatus] = useState<'synced' | 'pending' | null>(null);
+
 
   useEffect(() => {
-    window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-      'size': 'invisible',
-      'callback': (response: any) => {
-        // reCAPTCHA solved, allow signInWithPhoneNumber.
+    if (navigator.onLine) {
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+          'size': 'invisible',
+          'callback': (response: any) => {
+            // reCAPTCHA solved, allow signInWithPhoneNumber.
+          }
+        });
       }
-    });
+    }
+
+    const savedName = localStorage.getItem('registration_name');
+    const savedPhone = localStorage.getItem('registration_phone');
+    if (savedName) setName(savedName);
+    if (savedPhone) setPhoneNumber(savedPhone);
+
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem('registration_name', name);
+  }, [name]);
+
+  useEffect(() => {
+    localStorage.setItem('registration_phone', phoneNumber);
+  }, [phoneNumber]);
   
   useEffect(() => {
     if (!isOtpSent) {
@@ -86,14 +106,14 @@ export default function RegistrationPage() {
     }
   }, [isOtpSent]);
 
-  const handleSendOtp = async () => {
-    if (!name.trim()) {
+  const performRegistration = async () => {
+     if (!name.trim()) {
       toast({
         title: "Invalid Name",
         description: "Please enter your full name.",
         variant: "destructive",
       });
-      return;
+      return false;
     }
     if (!phoneNumber || !/^\+[1-9]\d{1,14}$/.test(phoneNumber)) {
        toast({
@@ -101,10 +121,16 @@ export default function RegistrationPage() {
         description: "Please enter a valid phone number with a country code (e.g., +91...)",
         variant: "destructive",
       });
-      return;
+      return false;
     }
 
     try {
+      if (!window.recaptchaVerifier) {
+         window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+          'size': 'invisible',
+          'callback': () => {}
+        });
+      }
       const appVerifier = window.recaptchaVerifier!;
       const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
       window.confirmationResult = confirmationResult;
@@ -113,6 +139,7 @@ export default function RegistrationPage() {
         title: "OTP Sent",
         description: "An OTP has been sent to your phone number.",
       });
+      return true;
     } catch (error: any) {
       console.error("Error sending OTP:", error);
       toast({
@@ -120,8 +147,57 @@ export default function RegistrationPage() {
         description: `Failed to send OTP: ${error.message}`,
         variant: "destructive",
       });
+      return false;
     }
+  }
+
+  const handleSendOtp = async () => {
+    if (!navigator.onLine) {
+        if ('serviceWorker' in navigator && 'SyncManager' in window) {
+            navigator.serviceWorker.ready.then(swRegistration => {
+                swRegistration.sync.register('sync-registration');
+                setSyncStatus('pending');
+                toast({
+                    title: "You are offline",
+                    description: "Your registration request is queued and will be processed when you're back online.",
+                });
+            });
+        } else {
+            toast({
+                title: "Offline",
+                description: "You are currently offline and background sync is not supported.",
+                variant: "destructive",
+            });
+        }
+        return;
+    }
+    await performRegistration();
   };
+
+  useEffect(() => {
+    const handleSyncMessage = (event: MessageEvent) => {
+        if (event.data.type === 'sync' && event.data.tag === 'sync-registration') {
+            console.log('Sync event received from service worker for registration.');
+            toast({
+                title: "Back Online!",
+                description: "Attempting to send OTP...",
+            });
+            performRegistration().then(success => {
+                if (success) {
+                    setSyncStatus('synced');
+                    localStorage.removeItem('registration_name');
+                    localStorage.removeItem('registration_phone');
+                } else {
+                    setSyncStatus(null); // Or 'failed'
+                }
+            });
+        }
+    };
+    navigator.serviceWorker.addEventListener('message', handleSyncMessage);
+    return () => {
+        navigator.serviceWorker.removeEventListener('message', handleSyncMessage);
+    }
+  }, []);
 
   const handleVerifyOtp = async () => {
     if (!otp || otp.length !== 6) {
@@ -237,13 +313,17 @@ export default function RegistrationPage() {
             </div>
         </CardContent>
         <CardFooter className="flex-col gap-4">
-          {!isOtpSent ? (
-            <Button className="w-full text-lg p-6" onClick={handleSendOtp}>Send OTP</Button>
-          ) : (
-            <Button className="w-full text-lg p-6" onClick={handleVerifyOtp} disabled={isVerifying}>
-              {isVerifying ? 'Verifying...' : 'Verify OTP'}
-            </Button>
-          )}
+            <div className="flex items-center w-full gap-2">
+              {!isOtpSent ? (
+                <Button className="w-full text-lg p-6" onClick={handleSendOtp}>Send OTP</Button>
+              ) : (
+                <Button className="w-full text-lg p-6" onClick={handleVerifyOtp} disabled={isVerifying}>
+                  {isVerifying ? 'Verifying...' : 'Verify OTP'}
+                </Button>
+              )}
+              {syncStatus === 'pending' && <span title="Pending">⏳</span>}
+              {syncStatus === 'synced' && <span title="Synced">✔️</span>}
+            </div>
 
           <div className="relative w-full">
             <Separator className="my-2" />

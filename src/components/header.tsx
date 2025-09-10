@@ -3,8 +3,13 @@
 import { Heart, Calendar, Phone, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
 export function Header() {
+  const { toast } = useToast();
+  const [emergencyStatus, setEmergencyStatus] = useState<'synced' | 'pending' | null>(null);
+
   const handleScrollClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
     const section = document.getElementById(sectionId);
     if (section) {
@@ -14,8 +19,36 @@ export function Header() {
     }
   };
 
+  const handleEmergencyClick = async () => {
+    if ('serviceWorker' in navigator && 'SyncManager' in window) {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        localStorage.setItem('emergency_request', JSON.stringify({ timestamp: new Date().toISOString() }));
+        await registration.sync.register('sync-emergency');
+        setEmergencyStatus('pending');
+        toast({
+          title: "Request Queued",
+          description: "Emergency alert is pending and will be sent when you're online.",
+        });
+      } catch (error) {
+        console.error('Background sync registration failed:', error);
+        toast({
+          title: "Error",
+          description: "Could not queue emergency request.",
+          variant: "destructive",
+        });
+      }
+    } else {
+       toast({
+        title: "Feature Not Supported",
+        description: "Background sync is not supported in your browser.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
-    <header className="bg-transparent sticky top-0 z-50 w-full">
+    <header className="bg-transparent sticky top-0 z-40 w-full">
       <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-2">
           <Heart className="h-7 w-7 text-foreground" />
@@ -47,10 +80,14 @@ export function Header() {
               Registration Form
             </Button>
           </Link>
-          <Button variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
-            <Phone className="mr-2 h-4 w-4" />
-            Emergency
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background" onClick={handleEmergencyClick}>
+              <Phone className="mr-2 h-4 w-4" />
+              Emergency
+            </Button>
+            {emergencyStatus === 'pending' && <span title="Pending">⏳</span>}
+            {emergencyStatus === 'synced' && <span title="Synced">✔️</span>}
+          </div>
         </div>
       </div>
     </header>
