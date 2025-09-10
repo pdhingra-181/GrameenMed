@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export function Header() {
-  const handleServicesClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const servicesSection = document.getElementById('services-section');
-    if (servicesSection) {
+  const handleScrollClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    const section = document.getElementById(sectionId);
+    if (section) {
       e.preventDefault();
-      servicesSection.scrollIntoView({ behavior: 'smooth' });
+      section.scrollIntoView({ behavior: 'smooth' });
+       window.history.pushState({}, "", `/#${sectionId}`);
     }
   };
 
@@ -23,10 +24,10 @@ export function Header() {
           </h1>
         </div>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-foreground">
-          <Link href="/#services-section" onClick={handleServicesClick} className="hover:text-primary transition-colors" prefetch={false}>
+          <Link href="/#services-section" onClick={(e) => handleScrollClick(e, 'services-section')} className="hover:text-primary transition-colors" prefetch={false}>
             Services
           </Link>
-          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
+          <Link href="/#how-it-works-section" onClick={(e) => handleScrollClick(e, 'how-it-works-section')} className="hover:text-primary transition-colors" prefetch={false}>
             How It Works
           </Link>
         </nav>

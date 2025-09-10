@@ -8,7 +8,7 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart } from 'lucide-react';
+import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 export default function Home() {
@@ -68,18 +68,66 @@ export default function Home() {
       description: "Track consultations, medicine usage. Institution dashboards for insights."
     }
   ];
+  
+  const howItWorksSteps = [
+    {
+      icon: <UserPlus className="w-12 h-12 text-accent" />,
+      title: "Register",
+      hindiTitle: "पंजीकरण",
+      description: "Sign up with phone OTP. Select preferred language (Hindi/English).",
+    },
+    {
+      icon: <ClipboardList className="w-12 h-12 text-accent" />,
+      title: "Enter Symptoms",
+      hindiTitle: "लक्षण दर्ज करें",
+      description: "Choose from pictograms or use voice input. AI triage suggests next step.",
+    },
+    {
+      icon: <Calendar className="w-12 h-12 text-accent" />,
+      title: "Book Consultation",
+      hindiTitle: "परामर्श बुक करें",
+      description: "Choose doctor/institution. Offline-first appointment booking.",
+    },
+    {
+      icon: <Pill className="w-12 h-12 text-accent" />,
+      title: "Get Prescription",
+      hindiTitle: "प्रिस्क्रिप्शन प्राप्त करें",
+      description: "Doctor issues QR-enabled prescription. Viewable offline + printable.",
+    },
+    {
+      icon: <Warehouse className="w-12 h-12 text-accent" />,
+      title: "Collect Medicines",
+      hindiTitle: "दवा प्राप्त करें",
+      description: "Nearby pharmacy stock updates. Show QR to collect medicines.",
+    },
+    {
+      icon: <Siren className="w-12 h-12 text-accent" />,
+      title: "Emergency Help",
+      hindiTitle: "आपातकालीन सहायता",
+      description: "SOS alert to doctors & hospital. Sends location + patient ID instantly.",
+    }
+  ];
 
   const servicesRef = useRef<HTMLDivElement>(null);
+  const howItWorksRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
-    // This is a workaround to handle the case where the user clicks the "Services" link
+    // This is a workaround to handle the case where the user clicks a link
     // from another page. The browser will try to scroll to the element before the component
     // has a chance to re-render, so we do it manually after a short delay.
-    if (window.location.hash === '#services-section') {
-      setTimeout(() => {
-        servicesRef.current?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    }
+    const handleHashChange = () => {
+      if (window.location.hash === '#services-section') {
+        setTimeout(() => {
+          servicesRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      }
+      if (window.location.hash === '#how-it-works-section') {
+        setTimeout(() => {
+          howItWorksRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      }
+    };
+    handleHashChange();
   }, []);
 
   return (
@@ -124,6 +172,37 @@ export default function Home() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works-section" ref={howItWorksRef} className="w-full py-12 md:py-24" style={{ backgroundColor: '#E0FFFF' }}>
+        <div className="container mx-auto px-4 md:px-6">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">How It Works</h2>
+          <div className="relative">
+             <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-primary/20 -translate-y-1/2"></div>
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-8">
+              {howItWorksSteps.map((step, index) => (
+                <div key={index} className="flex flex-col items-center text-center group">
+                  <div className="relative z-10">
+                    <div className="w-24 h-24 rounded-full bg-card border-4 border-primary/30 flex items-center justify-center group-hover:border-accent transition-colors duration-300">
+                      {step.icon}
+                    </div>
+                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-bold text-lg -mt-12">
+                      {index + 1}
+                    </div>
+                  </div>
+                  <Card className="bg-transparent border-0 shadow-none mt-4 w-full">
+                    <CardHeader className="p-0">
+                      <CardTitle className="text-lg font-bold">{step.title} / {step.hindiTitle}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-0 mt-2">
+                      <p className="text-foreground/80 text-base">{step.description}</p>
+                    </CardContent>
+                  </Card>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
