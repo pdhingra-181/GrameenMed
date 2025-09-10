@@ -21,9 +21,6 @@ export function Header() {
           <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
             How It Works
           </Link>
-          <Link href="#" className="hover:text-primary transition-colors" prefetch={false}>
-            Contact
-          </Link>
         </nav>
         <div className="flex items-center gap-4">
            <Link href="/dashboard/doctor">
@@ -34,7 +31,7 @@ export function Header() {
           </Link>
           <Button className="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white">
             <Calendar className="mr-2 h-4 w-4" />
-            Book Now
+            Registration Form
           </Button>
           <Button variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
             <Phone className="mr-2 h-4 w-4" />
