@@ -8,7 +8,13 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone, BookOpen, HelpCircle, Heart, WifiOff } from 'lucide-react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone, BookOpen, Heart, WifiOff } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/hooks/use-language';
 
@@ -98,42 +104,8 @@ export default function Home() {
     }
   ];
 
-  const learnMoreCards = [
-    {
-      icon: <BookOpen className="w-12 h-12 text-accent" />,
-      title: "About Telemedicine",
-      description: "Saves travel time and connects you with doctors remotely.",
-    },
-    {
-      icon: <ShieldCheck className="w-12 h-12 text-accent" />,
-      title: "Privacy & Security",
-      description: "All records are encrypted and stored securely with your consent.",
-    },
-    {
-      icon: <HelpCircle className="w-12 h-12 text-accent" />,
-      title: "FAQs",
-      description: "Learn how to book appointments and use the app offline.",
-    },
-    {
-      icon: <Heart className="w-12 h-12 text-accent" />,
-      title: "Benefits for Patients",
-      description: "Quick access to healthcare, lower costs, and better medicine access.",
-    },
-    {
-      icon: <Warehouse className="w-12 h-12 text-accent" />,
-      title: "Benefits for Institutions",
-      description: "Streamlined patient management and digital prescriptions.",
-    },
-    {
-      icon: <WifiOff className="w-12 h-12 text-accent" />,
-      title: "Offline-First Advantage",
-      description: "Works with poor connectivity and syncs when back online.",
-    },
-  ];
-
   const servicesRef = useRef<HTMLDivElement>(null);
   const howItWorksRef = useRef<HTMLDivElement>(null);
-  const learnMoreRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
     // This is a workaround to handle the case where the user clicks a link
@@ -150,11 +122,6 @@ export default function Home() {
           howItWorksRef.current?.scrollIntoView({ behavior: 'smooth' });
         }, 100);
       }
-      if (window.location.hash === '#learn-more-section') {
-        setTimeout(() => {
-          learnMoreRef.current?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      }
     };
     handleHashChange();
   }, []);
@@ -169,15 +136,23 @@ export default function Home() {
           {t('home_subtitle')}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-           <Button asChild size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
-            <a href="#learn-more-section" onClick={(e) => {
-              e.preventDefault();
-              learnMoreRef.current?.scrollIntoView({ behavior: 'smooth' });
-              window.history.pushState({}, "", `/#learn-more-section`);
-            }}>
-              {t('learn_more')}
-            </a>
-          </Button>
+           <Accordion type="single" collapsible className="w-full max-w-2xl mx-auto">
+              <AccordionItem value="item-1" className="border-b-0">
+                <AccordionTrigger>
+                  <Button size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background cursor-pointer">
+                    {t('learn_more')}
+                  </Button>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <Card className="mt-4 bg-white/30 dark:bg-black/10 backdrop-blur-sm border-0">
+                     <CardContent className="p-6 text-left">
+                       <h3 className="text-2xl font-bold mb-3">{t('about_sehat_title')}</h3>
+                       <p className="text-foreground/80 text-base">{t('about_sehat_desc')}</p>
+                     </CardContent>
+                  </Card>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           {stats.map((stat, index) => (
@@ -238,25 +213,6 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="learn-more-section" ref={learnMoreRef} className="w-full py-12 md:py-24" style={{ backgroundColor: '#E0FFFF' }}>
-        <div className="container mx-auto px-4 md:px-6">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">{t('learn_more_title')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {learnMoreCards.map((card, index) => (
-              <Card key={index} className="bg-card rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-2 hover:border-accent border-2 border-transparent">
-                <CardHeader className="items-center text-center p-6">
-                  {card.icon}
-                  <CardTitle className="text-xl font-bold mt-4 text-accent">{t(`learn_more_${index}_title`)}</CardTitle>
-                </CardHeader>
-                <CardContent className="text-center px-6 pb-6">
-                  <p className="text-base text-foreground/80">{t(`learn_more_${index}_description`)}</p>
-                </CardContent>
-              </Card>
-            ))}
           </div>
         </div>
       </section>

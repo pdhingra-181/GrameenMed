@@ -164,6 +164,18 @@
     "hi": " और जानें",
     "pa": "ਹੋਰ ਜਾਣੋ"
   },
+  "about_sehat": {
+    "title": {
+      "en": "About Sehat",
+      "hi": "सेहत के बारे में",
+      "pa": "ਸਿਹਤ ਬਾਰੇ"
+    },
+    "desc": {
+      "en": "Sehat is a revolutionary healthcare platform designed to bridge the gap between patients and doctors, especially in rural and underserved areas. By leveraging modern technology with an offline-first approach, we ensure that quality healthcare is accessible to everyone, everywhere. Our platform offers teleconsultations, digital prescriptions, real-time medicine availability, and emergency services, all optimized to work seamlessly even with limited internet connectivity.",
+      "hi": "सेहत एक क्रांतिकारी स्वास्थ्य सेवा मंच है जिसे रोगियों और डॉक्टरों के बीच की खाई को पाटने के लिए डिज़ाइन किया गया है, विशेष रूप से ग्रामीण और कम सेवा वाले क्षेत्रों में। ऑफ़लाइन-प्रथम दृष्टिकोण के साथ आधुनिक तकनीक का लाभ उठाकर, हम यह सुनिश्चित करते हैं कि गुणवत्तापूर्ण स्वास्थ्य सेवा हर किसी के लिए, हर जगह सुलभ हो। हमारा मंच टेली-परामर्श, डिजिटल नुस्खे, वास्तविक समय में दवा की उपलब्धता और आपातकालीन सेवाएं प्रदान करता है, जो सभी सीमित इंटरनेट कनेक्टिविटी के साथ भी निर्बाध रूप से काम करने के लिए अनुकूलित हैं।",
+      "pa": "ਸਿਹਤ ਇੱਕ ਕ੍ਰਾਂਤੀਕਾਰੀ ਸਿਹਤ ਸੰਭਾਲ ਪਲੇਟਫਾਰਮ ਹੈ ਜੋ ਮਰੀਜ਼ਾਂ ਅਤੇ ਡਾਕਟਰਾਂ ਵਿਚਕਾਰ ਪਾੜੇ ਨੂੰ ਪੂਰਾ ਕਰਨ ਲਈ ਤਿਆਰ ਕੀਤਾ ਗਿਆ ਹੈ, ਖਾਸ ਕਰਕੇ ਪੇਂਡੂ ਅਤੇ ਘੱਟ ਸੇਵਾ ਵਾਲੇ ਖੇਤਰਾਂ ਵਿੱਚ। ਔਫਲਾਈਨ-ਪਹਿਲੇ ਪਹੁੰਚ ਨਾਲ ਆਧੁਨਿਕ ਤਕਨਾਲੋਜੀ ਦਾ ਲਾਭ ਉਠਾ ਕੇ, ਅਸੀਂ ਇਹ ਯਕੀਨੀ ਬਣਾਉਂਦੇ ਹਾਂ ਕਿ ਗੁਣਵੱਤਾ ਵਾਲੀ ਸਿਹਤ ਸੰਭਾਲ ਹਰ ਕਿਸੇ ਲਈ, ਹਰ ਥਾਂ ਪਹੁੰਚਯੋਗ ਹੋਵੇ। ਸਾਡਾ ਪਲੇਟਫਾਰਮ ਟੈਲੀ-ਸਲਾਹ, ਡਿਜੀਟਲ ਨੁਸਖੇ, ਅਸਲ-ਸਮੇਂ ਦੀ ਦਵਾਈ ਦੀ ਉਪਲਬਧਤਾ, ਅਤੇ ਐਮਰਜੈਂਸੀ ਸੇਵਾਵਾਂ ਦੀ ਪੇਸ਼ਕਸ਼ ਕਰਦਾ ਹੈ, ਜੋ ਸਾਰੇ ਸੀਮਤ ਇੰਟਰਨੈਟ ਕਨੈਕਟੀਵਿਟੀ ਦੇ ਨਾਲ ਵੀ ਨਿਰਵਿਘਨ ਕੰਮ ਕਰਨ ਲਈ ਅਨੁਕੂਲਿਤ ਹਨ।"
+    }
+  },
   "learn_more_cards": {
     "0_title": { "en": "About Telemedicine", "hi": "टेलीमेडिसिन के बारे में", "pa": "ਟੈਲੀਮੈਡੀਸਨ ਬਾਰੇ" },
     "0_description": { "en": "Saves travel time and connects you with doctors remotely.", "hi": "यात्रा के समय की बचत करता है और आपको दूर से डॉक्टरों से जोड़ता है।", "pa": "ਯਾਤਰਾ ਦੇ ਸਮੇਂ ਦੀ ਬਚਤ ਕਰਦਾ ਹੈ ਅਤੇ ਤੁਹਾਨੂੰ ਰਿਮੋਟ ਤੋਂ ਡਾਕਟਰਾਂ ਨਾਲ ਜੋੜਦਾ ਹੈ।" },
