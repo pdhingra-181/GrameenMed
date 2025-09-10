@@ -37,10 +37,12 @@ export function Header() {
               Doctor Dashboard
             </Button>
           </Link>
-          <Button className="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white">
-            <Calendar className="mr-2 h-4 w-4" />
-            Registration Form
-          </Button>
+          <Link href="/register">
+            <Button className="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white">
+              <Calendar className="mr-2 h-4 w-4" />
+              Registration Form
+            </Button>
+          </Link>
           <Button variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
             <Phone className="mr-2 h-4 w-4" />
             Emergency
