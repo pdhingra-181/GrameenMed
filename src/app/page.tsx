@@ -9,19 +9,17 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogDescription
-} from "@/components/ui/dialog"
-import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone, BookOpen, Heart, WifiOff } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone, BookOpen, Heart, WifiOff, ChevronsUpDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/use-language';
 
 export default function Home() {
   const { t } = useLanguage();
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const stats = [
     {
       icon: <Users className="h-8 w-8 text-foreground" />,
@@ -137,23 +135,29 @@ export default function Home() {
         <p className="max-w-2xl mx-auto text-lg md:text-xl text-foreground/80 mb-8">
           {t('home_subtitle')}
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Dialog>
-              <DialogTrigger asChild>
-                 <Button size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background cursor-pointer">
-                    {t('learn_more')}
-                  </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px] bg-card/90 backdrop-blur-sm">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl">{t('about_sehat_title')}</DialogTitle>
-                   <DialogDescription className="text-base text-foreground/80 pt-2">
-                     {t('about_sehat_desc')}
-                   </DialogDescription>
-                </DialogHeader>
-              </DialogContent>
-            </Dialog>
-        </div>
+
+        <Collapsible
+          open={isAboutOpen}
+          onOpenChange={setIsAboutOpen}
+          className="w-full max-w-2xl mx-auto"
+        >
+          <CollapsibleContent className="space-y-4 pb-4 text-left">
+              <h3 className="text-2xl font-bold text-center">{t('about_sehat_title')}</h3>
+              <p className="text-base text-foreground/80 text-center">
+                {t('about_sehat_desc')}
+              </p>
+          </CollapsibleContent>
+           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+              <CollapsibleTrigger asChild>
+                <Button size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background cursor-pointer">
+                  {t('learn_more')}
+                  <ChevronsUpDown className="h-4 w-4 ml-2" />
+                </Button>
+              </CollapsibleTrigger>
+           </div>
+        </Collapsible>
+
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           {stats.map((stat, index) => (
             <Card key={index} className="bg-white/30 dark:bg-black/10 backdrop-blur-sm border-0">
