@@ -27,6 +27,7 @@ declare global {
 }
 
 export default function RegistrationPage() {
+  const [name, setName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("+91");
   const [otp, setOtp] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
@@ -46,6 +47,14 @@ export default function RegistrationPage() {
   }, []);
 
   const handleSendOtp = async () => {
+    if (!name.trim()) {
+      toast({
+        title: "Invalid Name",
+        description: "Please enter your full name.",
+        variant: "destructive",
+      });
+      return;
+    }
     if (!phoneNumber || !/^\+[1-9]\d{1,14}$/.test(phoneNumber)) {
        toast({
         title: "Invalid Phone Number",
@@ -125,16 +134,28 @@ export default function RegistrationPage() {
         <CardContent>
             <div className="grid w-full items-center gap-6">
               {!isOtpSent ? (
-                <div className="flex flex-col space-y-2">
-                  <Label htmlFor="phone" className="text-lg">Phone Number (फ़ोन नंबर)</Label>
-                  <Input 
-                    id="phone" 
-                    placeholder="+91 12345 67890" 
-                    className="text-lg p-4" 
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                  />
-                </div>
+                <>
+                  <div className="flex flex-col space-y-2">
+                    <Label htmlFor="name" className="text-lg">Full Name (पूरा नाम)</Label>
+                    <Input 
+                      id="name" 
+                      placeholder="Enter your full name" 
+                      className="text-lg p-4" 
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+                  <div className="flex flex-col space-y-2">
+                    <Label htmlFor="phone" className="text-lg">Phone Number (फ़ोन नंबर)</Label>
+                    <Input 
+                      id="phone" 
+                      placeholder="+91 12345 67890" 
+                      className="text-lg p-4" 
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                    />
+                  </div>
+                </>
               ) : (
                 <div className="flex flex-col space-y-2">
                   <Label htmlFor="otp" className="text-lg">Enter OTP (ओटीपी दर्ज करें)</Label>
