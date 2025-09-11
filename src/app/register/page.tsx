@@ -16,18 +16,10 @@ import { Separator } from "@/components/ui/separator";
 import { UserPlus, Mic } from "lucide-react";
 import { useState, useEffect } from "react";
 import { auth } from "@/lib/firebase";
-import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
 import { useLanguage } from "@/hooks/use-language";
-
-// Extend window type to include recaptchaVerifier
-declare global {
-  interface Window {
-    recaptchaVerifier?: RecaptchaVerifier;
-    confirmationResult?: ConfirmationResult;
-  }
-}
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -43,203 +35,60 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export default function RegistrationPage() {
   const [name, setName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("+91");
-  const [otp, setOtp] = useState("");
-  const [isOtpSent, setIsOtpSent] = useState(false);
-  const [isVerifying, setIsVerifying] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoginView, setIsLoginView] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const { t, language, speak } = useLanguage();
-  const [syncStatus, setSyncStatus] = useState<'synced' | 'pending' | null>(null);
-
-  useEffect(() => {
-    const savedName = localStorage.getItem('registration_name');
-    const savedPhone = localStorage.getItem('registration_phone');
-    if (savedName) setName(savedName);
-    if (savedPhone) setPhoneNumber(savedPhone);
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('registration_name', name);
-  }, [name]);
-
-  useEffect(() => {
-    localStorage.setItem('registration_phone', phoneNumber);
-  }, [phoneNumber]);
-
-  const generateRecaptcha = () => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-          'size': 'invisible',
-          'callback': (response: any) => {
-              // reCAPTCHA solved, allow signInWithPhoneNumber.
-          }
-      });
-    }
-  }
   
-  const performRegistration = async () => {
-     if (!name.trim()) {
-      toast({
-        title: t('toast_invalid_name'),
-        description: t('toast_enter_full_name'),
-        variant: "destructive",
-      });
-      speak(t('toast_enter_full_name'));
-      return false;
-    }
-    if (!phoneNumber || !/^\+[1-9]\d{1,14}$/.test(phoneNumber)) {
-       toast({
-        title: t('toast_invalid_phone'),
-        description: t('toast_invalid_phone_desc'),
-        variant: "destructive",
-      });
-      speak(t('toast_invalid_phone_desc'));
-      return false;
-    }
-
-    try {
-      generateRecaptcha();
-      const appVerifier = window.recaptchaVerifier!;
-      const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
-      window.confirmationResult = confirmationResult;
-      setIsOtpSent(true);
-      const message = t('toast_otp_sent');
-      toast({
-        title: t('toast_otp_sent_title'),
-        description: message,
-      });
-      speak(message);
-      return true;
-    } catch (error: any) {
-      console.error("Error sending OTP:", error);
-      const message = `${t('toast_otp_failed')}: ${error.message}`;
-      toast({
-        title: t('toast_error'),
-        description: message,
-        variant: "destructive",
-      });
-      speak(message);
-      
-      // It's possible the verifier expired, so reset it.
-      if (window.recaptchaVerifier) {
-        window.recaptchaVerifier.render().then((widgetId) => {
-          // @ts-ignore
-          if (typeof grecaptcha !== 'undefined') {
-            grecaptcha.reset(widgetId);
-          }
-        })
-      }
-
-      return false;
-    }
-  }
-
-  const handleSendOtp = async () => {
-    if (!navigator.onLine) {
-        if ('serviceWorker' in navigator && 'SyncManager' in window) {
-            navigator.serviceWorker.ready.then(swRegistration => {
-                swRegistration.sync.register('sync-registration');
-                setSyncStatus('pending');
-                toast({
-                    title: t('toast_offline'),
-                    description: t('toast_registration_queued'),
-                });
-            });
-        } else {
-            toast({
-                title: t('toast_offline'),
-                description: t('toast_background_sync_not_supported'),
-                variant: "destructive",
-            });
-        }
+  const handleAuthAction = async () => {
+    if (isLoginView) {
+      // Handle Login
+      if (!email || !password) {
+        toast({ title: t('toast_login_failed_title'), description: t('toast_email_password_required'), variant: "destructive" });
         return;
-    }
-    await performRegistration();
-  };
-
-  useEffect(() => {
-    const handleSyncMessage = (event: MessageEvent) => {
-        if (event.data.type === 'sync' && event.data.tag === 'sync-registration') {
-            console.log('Sync event received from service worker for registration.');
-            toast({
-                title: t('toast_back_online'),
-                description: t('toast_attempting_otp'),
-            });
-            performRegistration().then(success => {
-                if (success) {
-                    setSyncStatus('synced');
-                    localStorage.removeItem('registration_name');
-                    localStorage.removeItem('registration_phone');
-                } else {
-                    setSyncStatus(null); // Or 'failed'
-                }
-            });
-        }
-    };
-    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('message', handleSyncMessage);
-    }
-    return () => {
-        if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-            navigator.serviceWorker.removeEventListener('message', handleSyncMessage);
-        }
-    }
-  }, [t]);
-
-  const handleVerifyOtp = async () => {
-    if (!otp || otp.length !== 6) {
-      const message = t('toast_invalid_otp');
-      toast({
-        title: t('toast_invalid_otp_title'),
-        description: message,
-        variant: "destructive",
-      });
-      speak(message);
-      return;
-    }
-
-    setIsVerifying(true);
-    try {
-      const confirmationResult = window.confirmationResult;
-      if (confirmationResult) {
-        const result = await confirmationResult.confirm(otp);
-        const user = result.user;
-        console.log("User signed in successfully:", user);
-        const message = t('toast_registration_success');
-        toast({
-          title: t('toast_success'),
-          description: message,
-        });
-        speak(message);
-        router.push('/');
       }
-    } catch (error: any) {
-      console.error("Error verifying OTP:", error);
-       const message = t('toast_login_failed');
-       toast({
-        title: t('toast_login_failed_title'),
-        description: message,
-        variant: "destructive",
-      });
-      speak(message);
-    } finally {
-      setIsVerifying(false);
+      setIsSubmitting(true);
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        toast({ title: t('toast_success'), description: t('toast_login_success') });
+        router.push('/');
+      } catch (error: any) {
+        toast({ title: t('toast_login_failed_title'), description: error.message, variant: "destructive" });
+      } finally {
+        setIsSubmitting(false);
+      }
+    } else {
+      // Handle Registration
+      if (!name.trim()) {
+        toast({ title: t('toast_invalid_name'), description: t('toast_enter_full_name'), variant: "destructive" });
+        return;
+      }
+      if (!email || !password) {
+        toast({ title: t('toast_registration_failed'), description: t('toast_email_password_required'), variant: "destructive" });
+        return;
+      }
+      setIsSubmitting(true);
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(userCredential.user, { displayName: name });
+        toast({ title: t('toast_success'), description: t('toast_registration_success') });
+        router.push('/');
+      } catch (error: any) {
+        toast({ title: t('toast_registration_failed'), description: error.message, variant: "destructive" });
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      console.log("User signed in with Google successfully:", user);
-      const message = `${t('toast_welcome')}, ${user.displayName}!`;
-      toast({
-        title: t('toast_success'),
-        description: message,
-      });
-      speak(message);
+      await signInWithPopup(auth, provider);
+      toast({ title: t('toast_success'), description: t('toast_login_success') });
       router.push('/');
     } catch (error: any) {
       if (error.code === 'auth/cancelled-popup-request') {
@@ -247,13 +96,7 @@ export default function RegistrationPage() {
         return;
       }
       console.error("Error with Google Sign-In:", error);
-      const message = error.message;
-      toast({
-        title: t('toast_google_signin_failed'),
-        description: message,
-        variant: "destructive",
-      });
-      speak(message);
+      toast({ title: t('toast_google_signin_failed'), description: error.message, variant: "destructive" });
     }
   };
 
@@ -276,88 +119,80 @@ export default function RegistrationPage() {
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-background p-4 sm:p-6 md:p-8">
-      <div id="recaptcha-container"></div>
       <Card className="w-full max-w-md bg-card/80 backdrop-blur-sm border-border">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <UserPlus className="h-10 w-10 text-primary" />
           </div>
-          <CardTitle className="text-3xl">{t('registration_form_title')}</CardTitle>
+          <CardTitle className="text-3xl">{isLoginView ? t('login_form_title') : t('registration_form_title')}</CardTitle>
           <CardDescription className="text-lg">
-            {t('registration_form_desc')}
+            {isLoginView ? t('login_form_desc') : t('registration_form_desc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
             <div className="grid w-full items-center gap-6">
-              {!isOtpSent ? (
-                <>
-                  <div className="flex flex-col space-y-2">
-                    <Label htmlFor="name" className="text-lg">{t('full_name_label')}</Label>
-                    <div className="flex items-center gap-2">
-                        <Input 
-                          id="name" 
-                          placeholder={t('name_placeholder')}
-                          className="text-lg p-4" 
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                        />
-                        <Button variant="ghost" size="icon" onClick={() => handleVoiceInput(setName)}>
-                            <Mic className="h-5 w-5" />
-                        </Button>
-                    </div>
-                  </div>
-                  <div className="flex flex-col space-y-2">
-                    <Label htmlFor="phone" className="text-lg">{t('phone_number_label')}</Label>
-                    <Input 
-                      id="phone" 
-                      placeholder="+91 12345 67890" 
-                      className="text-lg p-4" 
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                    />
-                  </div>
-                </>
-              ) : (
+              {!isLoginView && (
                 <div className="flex flex-col space-y-2">
-                  <Label htmlFor="otp" className="text-lg">{t('otp_label')}</Label>
-                   <div className="flex items-center gap-2">
-                        <Input 
-                            id="otp" 
-                            placeholder={t('otp_placeholder')} 
-                            className="text-lg p-4" 
-                            value={otp}
-                            onChange={(e) => setOtp(e.target.value)}
-                        />
-                         <Button variant="ghost" size="icon" onClick={() => handleVoiceInput(setOtp)}>
-                            <Mic className="h-5 w-5" />
-                        </Button>
-                    </div>
+                  <Label htmlFor="name" className="text-lg">{t('full_name_label')}</Label>
+                  <div className="flex items-center gap-2">
+                      <Input 
+                        id="name" 
+                        placeholder={t('name_placeholder')}
+                        className="text-lg p-4" 
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        autoComplete="name"
+                      />
+                      <Button variant="ghost" size="icon" onClick={() => handleVoiceInput(setName)}>
+                          <Mic className="h-5 w-5" />
+                      </Button>
+                  </div>
                 </div>
               )}
+              <div className="flex flex-col space-y-2">
+                <Label htmlFor="email" className="text-lg">{t('email_label')}</Label>
+                <Input 
+                  id="email"
+                  type="email"
+                  placeholder={t('email_placeholder')}
+                  className="text-lg p-4" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                />
+              </div>
+              <div className="flex flex-col space-y-2">
+                <Label htmlFor="password" className="text-lg">{t('password_label')}</Label>
+                <Input 
+                  id="password"
+                  type="password"
+                  placeholder={t('password_placeholder')}
+                  className="text-lg p-4" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={isLoginView ? "current-password" : "new-password"}
+                />
+              </div>
             </div>
         </CardContent>
         <CardFooter className="flex-col gap-4">
-            <div className="flex items-center w-full gap-2">
-              {!isOtpSent ? (
-                <Button className="w-full text-lg p-6" onClick={handleSendOtp}>{t('send_otp')}</Button>
-              ) : (
-                <Button className="w-full text-lg p-6" onClick={handleVerifyOtp} disabled={isVerifying}>
-                  {isVerifying ? t('verifying_otp') : t('verify_otp')}
-                </Button>
-              )}
-              {syncStatus === 'pending' && <span title="Pending">⏳</span>}
-              {syncStatus === 'synced' && <span title="Synced">✔️</span>}
+            <Button className="w-full text-lg p-6" onClick={handleAuthAction} disabled={isSubmitting}>
+              {isSubmitting ? t('submitting') : (isLoginView ? t('login_button') : t('register_button'))}
+            </Button>
+            
+            <Button variant="link" onClick={() => setIsLoginView(!isLoginView)}>
+              {isLoginView ? t('switch_to_register') : t('switch_to_login')}
+            </Button>
+
+            <div className="relative w-full">
+              <Separator className="my-2" />
+              <span className="absolute left-1/2 -translate-x-1/2 -translate-y-[18px] bg-card px-2 text-sm text-muted-foreground">{t('or')}</span>
             </div>
 
-          <div className="relative w-full">
-            <Separator className="my-2" />
-            <span className="absolute left-1/2 -translate-x-1/2 -translate-y-[18px] bg-card px-2 text-sm text-muted-foreground">{t('or')}</span>
-          </div>
-
-          <Button variant="outline" className="w-full text-lg p-6" onClick={handleGoogleSignIn}>
-            <GoogleIcon className="mr-2 h-6 w-6" />
-            {t('google_signin')}
-          </Button>
+            <Button variant="outline" className="w-full text-lg p-6" onClick={handleGoogleSignIn}>
+              <GoogleIcon className="mr-2 h-6 w-6" />
+              {t('google_signin')}
+            </Button>
 
         </CardFooter>
       </Card>
