@@ -97,7 +97,6 @@ export default function ConsultancyPage() {
 
     setIsSubmitting(true);
     try {
-        const idToken = await user.getIdToken();
         let fileUrl: string | null = null;
 
         // 1. Upload file to Firebase Storage if it exists
@@ -111,7 +110,7 @@ export default function ConsultancyPage() {
         const result = await createAppointment({
           description,
           fileUrl,
-          idToken
+          uid: user.uid
         });
 
         if (result.success) {

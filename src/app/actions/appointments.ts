@@ -7,21 +7,19 @@ import { FieldValue } from 'firebase-admin/firestore';
 interface AppointmentData {
   description: string;
   fileUrl: string | null;
-  idToken: string;
+  uid: string;
 }
 
 export async function createAppointment(data: AppointmentData) {
-  const { description, fileUrl, idToken } = data;
+  const { description, fileUrl, uid } = data;
   try {
-    if (!idToken) {
-      return { success: false, error: 'Authentication token is missing.' };
+    if (!uid) {
+      return { success: false, error: 'User is not authenticated.' };
     }
 
     const db = admin.firestore();
     const auth = admin.auth();
     
-    const decodedToken = await auth.verifyIdToken(idToken);
-    const uid = decodedToken.uid;
     const userRecord = await auth.getUser(uid);
 
     const appointmentData = {
@@ -39,6 +37,8 @@ export async function createAppointment(data: AppointmentData) {
     return { success: true, id: docRef.id };
   } catch (error: any) {
     console.error('Error creating appointment:', error);
-    return { success: false, error: error.message || 'An unknown server error occurred.' };
+    // Sanitize error message for the client
+    const errorMessage = error.code ? `Server error (${error.code})` : 'An unknown server error occurred.';
+    return { success: false, error: errorMessage };
   }
 }
