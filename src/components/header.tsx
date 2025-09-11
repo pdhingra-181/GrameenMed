@@ -133,7 +133,7 @@ export function Header() {
             {t('learn_more_nav')}
           </Link>
           <Link href="/dashboard" className="hover:text-primary transition-colors" prefetch={false}>
-              {t('doctor_dashboard_nav')}
+              {t('institution_dashboard_nav')}
           </Link>
         </nav>
         <div className="flex items-center gap-4">

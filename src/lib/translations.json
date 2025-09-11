@@ -20,10 +20,10 @@
     "hi": " और जानें",
     "pa": "ਹੋਰ ਜਾਣੋ"
   },
-  "doctor_dashboard_nav": {
-    "en": "Doctor Dashboard",
-    "hi": "डॉक्टर डैशबोर्ड",
-    "pa": "ਡਾਕਟਰ ਡੈਸ਼ਬੋਰਡ"
+  "institution_dashboard_nav": {
+    "en": "Institution Dashboard",
+    "hi": "संस्था डैशबोर्ड",
+    "pa": "ਸੰਸਥਾ ਡੈਸ਼ਬੋਰਡ"
   },
   "registration_form_nav": {
     "en": "Registration Form",
@@ -196,15 +196,9 @@
     "5_title": { "en": "Offline-First Advantage", "hi": "ऑफ़लाइन-फर्स्ट सुविधा", "pa": "ਔਫਲਾਈਨ-ਪਹਿਲਾਂ ਲਾਭ" },
     "5_description": { "en": "Works with poor connectivity and syncs when back online.", "hi": "खराब कनेक्टिविटी के साथ काम करता है और वापस ऑनलाइन होने पर सिंक हो जाता है।", "pa": "ਮਾੜੀ ਕਨੈਕਟੀਵਿਟੀ ਨਾਲ ਕੰਮ ਕਰਦਾ ਹੈ ਅਤੇ ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ ਸਿੰਕ ਹੁੰਦਾ ਹੈ।" }
   },
-  "doctor_dashboard": {
-    "title": { "en": "Doctor's Dashboard", "hi": "डॉक्टर का डैशबोर्ड", "pa": "ਡਾਕਟਰ ਦਾ ਡੈਸ਼ਬੋਰਡ" },
-    "subtitle": { "en": "Manage your appointments, prescriptions, and patient interactions.", "hi": "अपनी नियुक्तियों, नुस्खों और रोगी की बातचीत को प्रबंधित करें।", "pa": "ਆਪਣੀਆਂ ਮੁਲਾਕਾਤਾਂ, ਨੁਸਖਿਆਂ ਅਤੇ ਮਰੀਜ਼ਾਂ ਨਾਲ ਗੱਲਬਾਤ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ।" },
-    "appointments_title": { "en": "Today's Appointments", "hi": "आज की नियुक्तियाँ", "pa": "ਅੱਜ ਦੀਆਂ ਮੁਲਾਕਾਤਾਂ" },
-    "emergency_title": { "en": "Emergency", "hi": "आपातकालीन", "pa": "ਐਮਰਜੈਂਸੀ" },
-    "emergency_desc": { "en": "A patient requires immediate attention.", "hi": "एक मरीज को तत्काल ध्यान देने की आवश्यकता है।", "pa": "ਇੱਕ ਮਰੀਜ਼ ਨੂੰ ਤੁਰੰਤ ਧਿਆਨ ਦੇਣ ਦੀ ਲੋੜ ਹੈ।" },
-    "respond_now": { "en": "Respond Now", "hi": "अभी जवाब दें", "pa": "ਹੁਣੇ ਜਵਾਬ ਦਿਓ" },
-    "prescriptions_title": { "en": "Prescriptions", "hi": "नुस्खे", "pa": "ਨੁਸਖੇ" },
-    "view_all_prescriptions": { "en": "View All Prescriptions", "hi": "सभी नुस्खे देखें", "pa": "ਸਾਰੇ ਨੁਸਖੇ ਵੇਖੋ" }
+  "institution_dashboard": {
+    "title": { "en": "Institution Dashboard", "hi": "संस्था डैशबोर्ड", "pa": "ਸੰਸਥਾ ਡੈਸ਼ਬੋਰਡ" },
+    "desc": { "en": "Manage patient requests and institutional data.", "hi": "रोगी अनुरोधों और संस्थागत डेटा का प्रबंधन करें।", "pa": "ਮਰੀਜ਼ਾਂ ਦੀਆਂ ਬੇਨਤੀਆਂ ਅਤੇ ਸੰਸਥਾਗਤ ਡੇਟਾ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ।" }
   },
   "view_all": { "en": "View All", "hi": "सभी देखें", "pa": "ਸਾਰੇ ਵੇਖੋ" },
   "table": {
@@ -302,7 +296,7 @@
     "email_password_required": { "en": "Email and password are required.", "hi": "ईमेल और पासवर्ड आवश्यक हैं।", "pa": "ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਲੋੜੀਂਦੇ ਹਨ।" },
     "login_success": { "en": "Logged in successfully!", "hi": "सफलतापूर्वक लॉग इन किया गया!", "pa": "ਸਫਲਤਾਪੂਰਵਕ ਲਾਗਇਨ ਕੀਤਾ ਗਿਆ!" },
     "registration_success": { "en": "You have been successfully registered and signed in!", "hi": "आप सफलतापूर्वक पंजीकृत और साइन इन हो गए हैं!", "pa": "ਤੁਸੀਂ ਸਫਲਤਾਪੂਰਵਕ ਰਜਿਸਟਰ ਅਤੇ ਸਾਈਨ ਇਨ ਹੋ ਗਏ ਹੋ!" },
-    "login_failed_title": { "en": "Login Failed", "hi": "लॉगिन विफल", "pa": "ਲਾਗਇਨ ਅਸਫਲ" },
+    "login_failed_title": { "en": "Login Failed", "hi": "लॉगिन विफल", "pa": "ਲਾਗਿਨ ਅਸਫਲ" },
     "registration_failed": { "en": "Registration Failed", "hi": "पंजीकरण विफल", "pa": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਫੇਲ੍ਹ ਹੋ ਗਈ" },
     "google_signin_failed": { "en": "Google Sign-In Failed", "hi": "Google साइन-इन विफल", "pa": "Google ਸਾਈਨ-ਇਨ ਅਸਫਲ" },
     "invalid_file_type": { "en": "Invalid File Type", "hi": "अमान्य फ़ाइल प्रकार", "pa": "ਅਵੈਧ ਫਾਈਲ ਕਿਸਮ" },
