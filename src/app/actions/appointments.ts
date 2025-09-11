@@ -20,12 +20,14 @@ export async function createAppointment(data: AppointmentData) {
     const db = admin.firestore();
     const auth = admin.auth();
     
+    // Use the UID to get user data. This is more reliable than verifying an ID token
+    // in some server environments and requires fewer permissions.
     const userRecord = await auth.getUser(uid);
 
     const appointmentData = {
       userId: uid,
       userName: userRecord.displayName || 'Anonymous',
-      userPhone: userRecord.phoneNumber || 'N/A',
+      userEmail: userRecord.email || 'N/A',
       description,
       fileUrl,
       status: 'pending',

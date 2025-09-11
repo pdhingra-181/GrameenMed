@@ -99,18 +99,16 @@ export default function ConsultancyPage() {
     try {
         let fileUrl: string | null = null;
 
-        // 1. Upload file to Firebase Storage if it exists
         if (file) {
             const storageRef = ref(storage, `prescriptions/${user.uid}/${Date.now()}-${file.name}`);
             const uploadResult = await uploadBytes(storageRef, file);
             fileUrl = await getDownloadURL(uploadResult.ref);
         }
 
-        // 2. Call server action with data
         const result = await createAppointment({
           description,
           fileUrl,
-          uid: user.uid
+          uid: user.uid,
         });
 
         if (result.success) {
@@ -123,6 +121,7 @@ export default function ConsultancyPage() {
             throw new Error(result.error || t('toast_submission_failed'));
         }
     } catch (error: any) {
+      console.error("Submission error:", error);
       toast({
         variant: "destructive",
         title: t('toast_error'),
