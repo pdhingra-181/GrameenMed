@@ -27,7 +27,7 @@ export async function createAppointment(data: AppointmentData) {
       userName: userRecord.displayName || 'Anonymous',
       userEmail: userRecord.email || 'N/A',
       description,
-      fileUrl,
+      fileUrl, // This is now a Base64 data URI
       status: 'pending',
       createdAt: FieldValue.serverTimestamp(),
     };

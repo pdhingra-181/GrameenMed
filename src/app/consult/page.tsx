@@ -4,8 +4,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth, storage } from "@/lib/firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +22,9 @@ import { useLanguage } from "@/hooks/use-language";
 import { Loader2, Mic, Paperclip, Send, Video } from "lucide-react";
 import { createAppointment } from "@/app/actions/appointments";
 
+const MAX_FILE_SIZE_MB = 1;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
 export default function ConsultancyPage() {
   const [user, loading] = useAuthState(auth);
   const router = useRouter();
@@ -30,7 +32,7 @@ export default function ConsultancyPage() {
   const { toast } = useToast();
 
   const [description, setDescription] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [fileDataUrl, setFileDataUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,18 +45,35 @@ export default function ConsultancyPage() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (selectedFile) {
-      if (selectedFile.type.startsWith("image/") || selectedFile.type === "application/pdf") {
-        setFile(selectedFile);
-        setFileName(selectedFile.name);
-      } else {
+      if (!selectedFile.type.startsWith("image/") && selectedFile.type !== "application/pdf") {
         toast({
           variant: "destructive",
           title: t('toast_invalid_file_type'),
           description: t('toast_invalid_file_type_desc'),
         });
-        setFile(null);
-        setFileName("");
+        return;
       }
+
+      if (selectedFile.size > MAX_FILE_SIZE_BYTES) {
+        toast({
+          variant: "destructive",
+          title: "File is too large",
+          description: `Please select a file smaller than ${MAX_FILE_SIZE_MB}MB.`,
+        });
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        setFileDataUrl(loadEvent.target?.result as string);
+        setFileName(selectedFile.name);
+      };
+      reader.onerror = (error) => {
+        console.error("FileReader error:", error);
+        toast({ variant: "destructive", title: "Error reading file" });
+      };
+      reader.readAsDataURL(selectedFile);
+
     }
   };
 
@@ -97,17 +116,9 @@ export default function ConsultancyPage() {
 
     setIsSubmitting(true);
     try {
-        let fileUrl: string | null = null;
-
-        if (file) {
-            const storageRef = ref(storage, `prescriptions/${user.uid}/${Date.now()}-${file.name}`);
-            const uploadResult = await uploadBytes(storageRef, file);
-            fileUrl = await getDownloadURL(uploadResult.ref);
-        }
-
         const result = await createAppointment({
           description,
-          fileUrl,
+          fileUrl: fileDataUrl,
           uid: user.uid,
         });
 
