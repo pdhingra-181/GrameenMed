@@ -16,7 +16,6 @@ export async function createAppointment(formData: FormData) {
 
     const db = admin.firestore();
     const auth = admin.auth();
-    const storage = admin.storage();
     
     const decodedToken = await auth.verifyIdToken(idToken);
     const uid = decodedToken.uid;
@@ -26,6 +25,7 @@ export async function createAppointment(formData: FormData) {
     let filePath = null;
 
     if (file && file.size > 0) {
+      const storage = admin.storage();
       const bucket = storage.bucket();
       filePath = `prescriptions/${uid}/${Date.now()}-${file.name}`;
       const fileBuffer = Buffer.from(await file.arrayBuffer());
@@ -37,8 +37,8 @@ export async function createAppointment(formData: FormData) {
         },
       });
       
-      // Make the file public to get a URL.
-      // For production, you'd use signed URLs for security.
+      // For simplicity in this environment, we'll make the file public to get a URL.
+      // In a production app, you should use getSignedUrl() for better security.
       await fileUpload.makePublic();
       fileUrl = fileUpload.publicUrl();
     }
@@ -49,7 +49,7 @@ export async function createAppointment(formData: FormData) {
       userPhone: userRecord.phoneNumber || 'N/A',
       description,
       fileUrl,
-      filePath,
+      filePath, // Storing the path for potential future management (e.g., deletion)
       status: 'pending',
       createdAt: FieldValue.serverTimestamp(),
     };
@@ -59,7 +59,7 @@ export async function createAppointment(formData: FormData) {
     return { success: true, id: docRef.id };
   } catch (error: any) {
     console.error('Error creating appointment:', error);
-    // Return a serializable error object
+    // Return a serializable error object to the client
     return { success: false, error: error.message || 'An unknown server error occurred.' };
   }
 }
