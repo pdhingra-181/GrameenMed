@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Heart, Calendar, Phone, LogOut, User as UserIcon } from 'lucide-react';
+import { Heart, Calendar, Phone, LogOut, User as UserIcon, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -34,6 +34,8 @@ export function Header() {
     if (section) {
       section.scrollIntoView({ behavior: 'smooth' });
        window.history.pushState({}, "", `/#${sectionId}`);
+    } else {
+       router.push(`/#${sectionId}`);
     }
   };
 
@@ -98,6 +100,9 @@ export function Header() {
           </Link>
            <Link href="/#learn-more-section" onClick={(e) => handleScrollClick(e, 'learn-more-section')} className="hover:text-primary transition-colors" prefetch={false}>
             {t('learn_more_nav')}
+          </Link>
+          <Link href="/dashboard" className="hover:text-primary transition-colors" prefetch={false}>
+              {t('doctor_dashboard_nav')}
           </Link>
         </nav>
         <div className="flex items-center gap-4">
