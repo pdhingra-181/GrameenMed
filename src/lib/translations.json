@@ -1,3 +1,4 @@
+
 {
   "app_title": {
     "en": "Sehat",
@@ -55,6 +56,11 @@
     "en": "Learn More",
     "hi": " और जानें",
     "pa": "ਹੋਰ ਜਾਣੋ"
+  },
+  "consultancy_button": {
+    "en": "Consult a Doctor",
+    "hi": "डॉक्टर से सलाह लें",
+    "pa": "ਡਾਕਟਰ ਨਾਲ ਸਲਾਹ ਕਰੋ"
   },
   "stats": {
     "0_label": {
@@ -227,6 +233,53 @@
     "or": { "en": "OR", "hi": "या", "pa": "ਜਾਂ" },
     "google_signin": { "en": "Sign in with Google", "hi": "Google से साइन इन करें", "pa": "Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ" }
   },
+  "consultancy_form": {
+    "title": {
+        "en": "Consultancy Form",
+        "hi": "परामर्श प्रपत्र",
+        "pa": "ਸਲਾਹ-ਮਸ਼ਵਰਾ ਫਾਰਮ"
+    },
+    "desc": {
+        "en": "Please provide details about your problem.",
+        "hi": "कृपया अपनी समस्या के बारे में विवरण प्रदान करें।",
+        "pa": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਸਮੱਸਿਆ ਬਾਰੇ ਵੇਰਵੇ ਪ੍ਰਦਾਨ ਕਰੋ।"
+    },
+    "problem_description_label": {
+        "en": "Problem Description",
+        "hi": "समस्या का विवरण",
+        "pa": "ਸਮੱਸਿਆ ਦਾ ਵੇਰਵਾ"
+    },
+    "problem_description_placeholder": {
+        "en": "Describe your symptoms and medical history here...",
+        "hi": "यहां अपने लक्षण और चिकित्सा इतिहास का वर्णन करें...",
+        "pa": "ਇੱਥੇ ਆਪਣੇ ਲੱਛਣਾਂ ਅਤੇ ਡਾਕਟਰੀ ਇਤਿਹਾਸ ਦਾ ਵਰਣਨ ਕਰੋ..."
+    },
+    "prescription_upload_label": {
+        "en": "Upload Prescription (Optional)",
+        "hi": "पर्चे अपलोड करें (वैकल्पिक)",
+        "pa": "ਨੁਸਖ਼ਾ ਅੱਪਲੋਡ ਕਰੋ (ਵਿਕਲਪਿਕ)"
+    },
+    "choose_file": {
+        "en": "Choose an image or PDF file",
+        "hi": "एक छवि या पीडीएफ फ़ाइल चुनें",
+        "pa": "ਇੱਕ ਚਿੱਤਰ ਜਾਂ PDF ਫਾਈਲ ਚੁਣੋ"
+    },
+    "file_type_hint": {
+        "en": "You can upload an image (JPG, PNG) or a PDF file.",
+        "hi": "आप एक छवि (JPG, PNG) या एक PDF फ़ाइल अपलोड कर सकते हैं।",
+        "pa": "ਤੁਸੀਂ ਇੱਕ ਚਿੱਤਰ (JPG, PNG) ਜਾਂ ਇੱਕ PDF ਫਾਈਲ ਅੱਪਲੋਡ ਕਰ ਸਕਦੇ ਹੋ।"
+    },
+    "submit_request": {
+        "en": "Submit Request",
+        "hi": "अनुरोध भेजें",
+        "pa": "ਬੇਨਤੀ ਦਰਜ ਕਰੋ"
+    },
+    "submitting": {
+        "en": "Submitting...",
+        "hi": "भेज रहा है...",
+        "pa": "ਜਮ੍ਹਾਂ ਕਰ ਰਿਹਾ ਹੈ..."
+    }
+  },
   "toast": {
     "request_queued": { "en": "Request Queued", "hi": "अनुरोध कतार में है", "pa": "ਬੇਨਤੀ ਕਤਾਰ ਵਿੱਚ ਹੈ" },
     "emergency_pending": { "en": "Emergency alert is pending and will be sent when you're online.", "hi": "आपातकालीन चेतावनी लंबित है और आपके ऑनलाइन होने पर भेजी जाएगी।", "pa": "ਐਮਰਜੈਂਸੀ ਚੇਤਾਵਨੀ ਲੰਬਿਤ ਹੈ ਅਤੇ ਜਦੋਂ ਤੁਸੀਂ ਔਨਲਾਈਨ ਹੋਵੋਗੇ ਤਾਂ ਭੇਜੀ ਜਾਵੇਗੀ।" },
@@ -254,6 +307,15 @@
     "login_failed_title": { "en": "Login Failed", "hi": "लॉगिन विफल", "pa": "ਲਾਗਇਨ ਅਸਫਲ" },
     "login_failed": { "en": "Invalid OTP or an error occurred. Please try again.", "hi": "अमान्य ओटीपी या कोई त्रुटि हुई। कृपया पुन: प्रयास करें।", "pa": "ਅਵੈਧ OTP ਜਾਂ ਕੋਈ ਗਲਤੀ ਹੋਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।" },
     "welcome": { "en": "Welcome", "hi": "स्वागत है", "pa": "ਜੀ ਆਇਆਂ ਨੂੰ" },
-    "google_signin_failed": { "en": "Google Sign-In Failed", "hi": "Google साइन-इन विफल", "pa": "Google ਸਾਈਨ-ਇਨ ਅਸਫਲ" }
+    "google_signin_failed": { "en": "Google Sign-In Failed", "hi": "Google साइन-इन विफल", "pa": "Google ਸਾਈਨ-ਇਨ ਅਸਫਲ" },
+    "invalid_file_type": { "en": "Invalid File Type", "hi": "अमान्य फ़ाइल प्रकार", "pa": "ਅਵੈਧ ਫਾਈਲ ਕਿਸਮ" },
+    "invalid_file_type_desc": { "en": "Please upload an image or PDF file.", "hi": "कृपया एक छवि या पीडीएफ फ़ाइल अपलोड करें।", "pa": "ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਚਿੱਤਰ ਜਾਂ PDF ਫਾਈਲ ਅੱਪਲੋਡ ਕਰੋ।" },
+    "description_required": { "en": "Description Required", "hi": "विवरण आवश्यक है", "pa": "ਵੇਰਵਾ ਲੋੜੀਂਦਾ ਹੈ" },
+    "description_required_desc": { "en": "Please describe your problem.", "hi": "कृपया अपनी समस्या का वर्णन करें।", "pa": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਸਮੱਸਿਆ ਦਾ ਵਰਣਨ ਕਰੋ।" },
+    "auth_required": { "en": "Authentication Required", "hi": "प्रमाणीकरण आवश्यक है", "pa": "ਪ੍ਰਮਾਣਿਕਤਾ ਦੀ ਲੋੜ ਹੈ" },
+    "auth_required_desc": { "en": "You must be logged in to submit a request.", "hi": "अनुरोध सबमिट करने के लिए आपको लॉग इन होना चाहिए।", "pa": "ਬੇਨਤੀ ਦਰਜ ਕਰਨ ਲਈ ਤੁਹਾਨੂੰ ਲਾਗਇਨ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।" },
+    "request_submitted": { "en": "Request Submitted", "hi": "अनुरोध सबमिट किया गया", "pa": "ਬੇਨਤੀ ਦਰਜ ਕੀਤੀ ਗਈ" },
+    "request_submitted_desc": { "en": "Your consultancy request has been submitted successfully.", "hi": "आपका परामर्श अनुरोध सफलतापूर्वक सबमिट कर दिया गया है।", "pa": "ਤੁਹਾਡੀ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀ ਬੇਨਤੀ ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਹੋ ਗਈ ਹੈ।" },
+    "submission_failed": { "en": "Submission Failed", "hi": "सबमिशन विफल", "pa": "ਸਬਮਿਸ਼ਨ ਫੇਲ੍ਹ ਹੋ ਗਿਆ" }
   }
 }

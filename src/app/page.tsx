@@ -13,9 +13,37 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
-import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone, BookOpen, Heart, WifiOff, ChevronsUpDown } from 'lucide-react';
+import { Users, ShieldCheck, Clock, Video, Pill, Stethoscope, HeartPulse, Siren, BarChart, UserPlus, ClipboardList, Calendar, Warehouse, Phone, BookOpen, Heart, WifiOff, ChevronsUpDown, VideoIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/use-language';
+import Link from 'next/link';
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
+
+function ConsultancyButton() {
+  const [user, loading] = useAuthState(auth);
+  const router = useRouter();
+  const { t } = useLanguage();
+
+  const handleConsultancyClick = () => {
+    if (!loading) {
+      if (user) {
+        router.push('/consult');
+      } else {
+        router.push('/register');
+      }
+    }
+  };
+
+  return (
+    <Button size="lg" onClick={handleConsultancyClick} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+      <VideoIcon className="mr-2 h-5 w-5" />
+      {t('consultancy_button')}
+    </Button>
+  );
+}
+
 
 export default function Home() {
   const { t } = useLanguage();
@@ -154,6 +182,7 @@ export default function Home() {
                   <ChevronsUpDown className="h-4 w-4 ml-2" />
                 </Button>
               </CollapsibleTrigger>
+              <ConsultancyButton />
            </div>
         </Collapsible>
 
@@ -223,5 +252,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

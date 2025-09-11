@@ -1,0 +1,202 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth } from "@/lib/firebase";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/hooks/use-language";
+import { Loader2, Mic, Paperclip, Send, Video } from "lucide-react";
+import { createAppointment } from "@/app/actions/appointments";
+
+export default function ConsultancyPage() {
+  const [user, loading] = useAuthState(auth);
+  const router = useRouter();
+  const { t, language } = useLanguage();
+  const { toast } = useToast();
+
+  const [description, setDescription] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/register");
+    }
+  }, [user, loading, router]);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+      if (selectedFile.type.startsWith("image/") || selectedFile.type === "application/pdf") {
+        setFile(selectedFile);
+        setFileName(selectedFile.name);
+      } else {
+        toast({
+          variant: "destructive",
+          title: t('toast_invalid_file_type'),
+          description: t('toast_invalid_file_type_desc'),
+        });
+        setFile(null);
+        setFileName("");
+      }
+    }
+  };
+
+  const handleVoiceInput = () => {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = language;
+    recognition.onresult = (event) => {
+      setDescription(event.results[0][0].transcript);
+    };
+    recognition.start();
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!description.trim()) {
+      toast({
+        variant: "destructive",
+        title: t('toast_description_required'),
+        description: t('toast_description_required_desc'),
+      });
+      return;
+    }
+
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: t('toast_auth_required'),
+            description: t('toast_auth_required_desc'),
+        });
+        return;
+    }
+
+    setIsSubmitting(true);
+    try {
+        const idToken = await user.getIdToken();
+        const formData = new FormData();
+        formData.append("description", description);
+        if (file) {
+            formData.append("file", file);
+        }
+        formData.append("idToken", idToken);
+
+        const result = await createAppointment(formData);
+
+        if (result.success) {
+            toast({
+            title: t('toast_request_submitted'),
+            description: t('toast_request_submitted_desc'),
+            });
+            router.push("/");
+        } else {
+            throw new Error(result.error || t('toast_submission_failed'));
+        }
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: t('toast_error'),
+        description: error.message || t('toast_submission_failed'),
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  
+  if (loading || !user) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex justify-center items-center min-h-screen bg-background p-4 sm:p-6 md:p-8">
+      <Card className="w-full max-w-2xl bg-card/80 backdrop-blur-sm border-border">
+        <form onSubmit={handleSubmit}>
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <Video className="h-10 w-10 text-primary" />
+            </div>
+            <CardTitle className="text-3xl">{t('consultancy_form_title')}</CardTitle>
+            <CardDescription className="text-lg">
+              {t('consultancy_form_desc')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6">
+            <div className="flex flex-col space-y-2">
+              <Label htmlFor="description" className="text-lg">{t('problem_description_label')}</Label>
+              <div className="relative">
+                <Textarea
+                  id="description"
+                  placeholder={t('problem_description_placeholder')}
+                  className="text-lg p-4 pr-12"
+                  rows={6}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleVoiceInput}
+                  className="absolute bottom-2 right-2"
+                >
+                  <Mic className="h-5 w-5" />
+                </Button>
+              </div>
+            </div>
+            <div className="flex flex-col space-y-2">
+              <Label htmlFor="prescription" className="text-lg">{t('prescription_upload_label')}</Label>
+              <div className="relative">
+                <Input
+                  id="prescription"
+                  type="file"
+                  className="hidden"
+                  accept="image/*,application/pdf"
+                  onChange={handleFileChange}
+                />
+                <Button type="button" variant="outline" className="w-full text-lg p-6" onClick={() => document.getElementById('prescription')?.click()}>
+                  <Paperclip className="mr-2 h-5 w-5" />
+                  {fileName || t('choose_file')}
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">{t('file_type_hint')}</p>
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button type="submit" className="w-full text-lg p-6" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  {t('submitting')}
+                </>
+              ) : (
+                <>
+                  <Send className="mr-2 h-5 w-5" />
+                  {t('submit_request')}
+                </>
+              )}
+            </Button>
+          </CardFooter>
+        </form>
+      </Card>
+    </div>
+  );
+}
