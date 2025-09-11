@@ -1,20 +1,22 @@
+import admin from "firebase-admin";
+import serviceAccount from "./keys/service-account.json";  // correct path
 
-import admin from 'firebase-admin';
-
-// In a managed environment like Firebase Hosting or Cloud Functions (and Firebase Studio),
-// the SDK is automatically configured with the project's details.
-// We only need to ensure it's initialized just once.
 if (!admin.apps.length) {
   try {
     admin.initializeApp({
-        storageBucket: "studio-6978927289-1b508.appspot.com",
+      credential: admin.credential.cert(serviceAccount as admin.ServiceAccount), 
+      projectId: "studio-6978927289-1b508",
+      storageBucket: "studio-6978927289-1b508.appspot.com",
     });
+    console.log("Admin initialized with project:", admin.app().options.projectId);
   } catch (error: any) {
-    console.error('Firebase Admin SDK initialization error:', error);
-    // Throwing an error here is important so we don't use a faulty admin instance.
+    console.error("Firebase Admin SDK initialization error:", error);
     throw new Error(`Failed to initialize Firebase Admin SDK: ${error.message}`);
   }
 }
 
-// Export the initialized admin instance.
-export { admin };
+const db = admin.firestore();
+const auth = admin.auth();
+const bucket = admin.storage().bucket();
+
+export { admin, db, auth, bucket };
