@@ -67,6 +67,7 @@ export default function VideoPage() {
   useEffect(() => {
     if (!localStream || !user || !meetingId) return;
 
+    let isMounted = true;
     const peerConnection = new RTCPeerConnection(servers);
     setPc(peerConnection);
 
@@ -93,7 +94,9 @@ export default function VideoPage() {
     const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
 
     peerConnection.onicecandidate = (event) => {
-      event.candidate && addDoc(answerCandidatesRef, event.candidate.toJSON());
+      if (isMounted && event.candidate) {
+        addDoc(answerCandidatesRef, event.candidate.toJSON());
+      }
     };
 
     const createOffer = async () => {
@@ -109,8 +112,9 @@ export default function VideoPage() {
     };
 
     const answerCall = async () => {
+        if (!isMounted) return;
         const callSnapshot = await getDoc(callDocRef);
-        if (callSnapshot.exists() && callSnapshot.data().offer) {
+        if (isMounted && callSnapshot.exists() && callSnapshot.data().offer) {
             const offerDescription = callSnapshot.data().offer;
             await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
             
@@ -127,7 +131,7 @@ export default function VideoPage() {
              // Listen for ICE candidates from the offerer
             onSnapshot(offerCandidatesRef, (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
-                    if (change.type === 'added') {
+                    if (isMounted && change.type === 'added') {
                         peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
                     }
                 });
@@ -138,21 +142,21 @@ export default function VideoPage() {
     // Logic to decide who creates offer and who answers
     getDoc(callDocRef).then(docSnapshot => {
         // if you are the second person to join, you answer
-        if (docSnapshot.exists() && docSnapshot.data().creator !== user.uid) {
+        if (isMounted && docSnapshot.exists() && docSnapshot.data().creator !== user.uid) {
             answerCall();
         } else {
              // If the doc doesn't exist, or if you are the creator, you might create an offer.
              // To prevent race conditions, only the designated creator should create the offer.
-             if(!docSnapshot.exists()){
+             if(isMounted && !docSnapshot.exists()){
                 createOffer();
              }
         }
     });
     
     // Listen for the answer to be set by the other peer.
-    onSnapshot(callDocRef, (snapshot) => {
+    const unsubscribe = onSnapshot(callDocRef, (snapshot) => {
       const data = snapshot.data();
-      if (!peerConnection.currentRemoteDescription && data?.answer) {
+      if (isMounted && !peerConnection.currentRemoteDescription && data?.answer) {
         const answerDescription = new RTCSessionDescription(data.answer);
         peerConnection.setRemoteDescription(answerDescription);
       }
@@ -160,17 +164,23 @@ export default function VideoPage() {
 
     // Listen for ICE candidates from the answerer
     if(peerConnection.currentRemoteDescription){
-        onSnapshot(answerCandidatesRef, (snapshot) => {
+        const unsubscribeCandidates = onSnapshot(answerCandidatesRef, (snapshot) => {
             snapshot.docChanges().forEach((change) => {
-                if (change.type === 'added') {
+                if (isMounted && change.type === 'added') {
                     peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
                 }
             });
         });
+        // Detach listener on cleanup
+        // return () => unsubscribeCandidates();
     }
     
     return () => {
-        peerConnection.close();
+        isMounted = false;
+        if(peerConnection.signalingState !== 'closed') {
+          peerConnection.close();
+        }
+        unsubscribe();
     }
 
   }, [localStream, meetingId, user]);
