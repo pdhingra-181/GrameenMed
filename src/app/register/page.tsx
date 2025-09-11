@@ -52,22 +52,6 @@ export default function RegistrationPage() {
   const { t, language, speak } = useLanguage();
   const [syncStatus, setSyncStatus] = useState<'synced' | 'pending' | null>(null);
 
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && navigator.onLine) {
-        if (!window.recaptchaVerifier) {
-            // 'recaptcha-container' is the ID of an element where the reCAPTCHA widget will render
-            window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-                'size': 'invisible',
-                'callback': (response: any) => {
-                    // reCAPTCHA solved, allow signInWithPhoneNumber.
-                    // This callback is particularly useful for reCAPTCHA v2.
-                }
-            });
-        }
-    }
-  }, []);
-
   useEffect(() => {
     const savedName = localStorage.getItem('registration_name');
     const savedPhone = localStorage.getItem('registration_phone');
@@ -82,6 +66,17 @@ export default function RegistrationPage() {
   useEffect(() => {
     localStorage.setItem('registration_phone', phoneNumber);
   }, [phoneNumber]);
+
+  const generateRecaptcha = () => {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+          'size': 'invisible',
+          'callback': (response: any) => {
+              // reCAPTCHA solved, allow signInWithPhoneNumber.
+          }
+      });
+    }
+  }
   
   const performRegistration = async () => {
      if (!name.trim()) {
@@ -104,6 +99,7 @@ export default function RegistrationPage() {
     }
 
     try {
+      generateRecaptcha();
       const appVerifier = window.recaptchaVerifier!;
       const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
       window.confirmationResult = confirmationResult;
@@ -129,7 +125,9 @@ export default function RegistrationPage() {
       if (window.recaptchaVerifier) {
         window.recaptchaVerifier.render().then((widgetId) => {
           // @ts-ignore
-          grecaptcha.reset(widgetId);
+          if (typeof grecaptcha !== 'undefined') {
+            grecaptcha.reset(widgetId);
+          }
         })
       }
 
