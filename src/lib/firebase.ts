@@ -2,12 +2,12 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA7KNNbTXxVFXsgO-pd14A53wcITgYQjfc",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCL_9QrwTBBRECFaojlVdio2jCo7INW3QI",
+  authDomain: "studio-6978927289-1b508.firebaseapp.com",
+  projectId: "studio-6978927289-1b508",
+  storageBucket: "studio-6978927289-1b508.appspot.com",
+  messagingSenderId: "349273472489",
+  appId: "1:349273472489:web:27e29238529cc1e76edf78"
 };
 
 // Initialize Firebase

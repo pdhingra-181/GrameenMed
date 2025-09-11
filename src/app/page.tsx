@@ -171,7 +171,7 @@ export default function Home() {
         </div>
       </div>
       
-      <section id="services-section" ref={servicesRef} className="w-full py-12 md:py-24" style={{ backgroundColor: '#E0FFFF' }}>
+      <section id="services-section" ref={servicesRef} className="w-full py-12 md:py-24 bg-cyan-100">
         <div className="container mx-auto px-4 md:px-6">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">{t('our_services')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -190,7 +190,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how-it-works-section" ref={howItWorksRef} className="w-full py-12 md:py-24" style={{ backgroundColor: '#E0FFFF' }}>
+      <section id="how-it-works-section" ref={howItWorksRef} className="w-full py-12 md:py-24 bg-cyan-100">
         <div className="container mx-auto px-4 md:px-6">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">{t('how_it_works')}</h2>
           <div className="relative">
@@ -223,3 +223,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
