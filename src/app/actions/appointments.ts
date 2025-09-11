@@ -4,10 +4,6 @@
 import { admin } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 
-const db = admin.firestore();
-const auth = admin.auth();
-const storage = admin.storage();
-
 export async function createAppointment(formData: FormData) {
   try {
     const description = formData.get('description') as string;
@@ -15,9 +11,13 @@ export async function createAppointment(formData: FormData) {
     const idToken = formData.get('idToken') as string;
 
     if (!idToken) {
-      throw new Error('Authentication token is missing.');
+      return { success: false, error: 'Authentication token is missing.' };
     }
 
+    const db = admin.firestore();
+    const auth = admin.auth();
+    const storage = admin.storage();
+    
     const decodedToken = await auth.verifyIdToken(idToken);
     const uid = decodedToken.uid;
     const userRecord = await auth.getUser(uid);
@@ -25,18 +25,22 @@ export async function createAppointment(formData: FormData) {
     let fileUrl = null;
     let filePath = null;
 
-    if (file) {
+    if (file && file.size > 0) {
       const bucket = storage.bucket();
       filePath = `prescriptions/${uid}/${Date.now()}-${file.name}`;
       const fileBuffer = Buffer.from(await file.arrayBuffer());
 
-      await bucket.file(filePath).save(fileBuffer, {
+      const fileUpload = bucket.file(filePath);
+      await fileUpload.save(fileBuffer, {
         metadata: {
           contentType: file.type,
         },
       });
-
-      fileUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
+      
+      // Make the file public to get a URL.
+      // For production, you'd use signed URLs for security.
+      await fileUpload.makePublic();
+      fileUrl = fileUpload.publicUrl();
     }
 
     const appointmentData = {
@@ -55,6 +59,7 @@ export async function createAppointment(formData: FormData) {
     return { success: true, id: docRef.id };
   } catch (error: any) {
     console.error('Error creating appointment:', error);
-    return { success: false, error: error.message || 'An unknown error occurred.' };
+    // Return a serializable error object
+    return { success: false, error: error.message || 'An unknown server error occurred.' };
   }
 }
