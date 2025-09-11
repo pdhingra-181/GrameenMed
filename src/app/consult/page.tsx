@@ -4,7 +4,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/lib/firebase";
+import { auth, storage } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -58,12 +59,20 @@ export default function ConsultancyPage() {
   };
 
   const handleVoiceInput = () => {
-    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-    recognition.lang = language;
-    recognition.onresult = (event) => {
-      setDescription(event.results[0][0].transcript);
-    };
-    recognition.start();
+    if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = language;
+        recognition.onresult = (event) => {
+          setDescription(event.results[0][0].transcript);
+        };
+        recognition.start();
+    } else {
+        toast({
+            title: "Voice input not supported",
+            description: "Your browser does not support voice input.",
+            variant: "destructive",
+        });
+    }
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -89,14 +98,21 @@ export default function ConsultancyPage() {
     setIsSubmitting(true);
     try {
         const idToken = await user.getIdToken();
-        const formData = new FormData();
-        formData.append("description", description);
-        if (file) {
-            formData.append("file", file);
-        }
-        formData.append("idToken", idToken);
+        let fileUrl: string | null = null;
 
-        const result = await createAppointment(formData);
+        // 1. Upload file to Firebase Storage if it exists
+        if (file) {
+            const storageRef = ref(storage, `prescriptions/${user.uid}/${Date.now()}-${file.name}`);
+            const uploadResult = await uploadBytes(storageRef, file);
+            fileUrl = await getDownloadURL(uploadResult.ref);
+        }
+
+        // 2. Call server action with data
+        const result = await createAppointment({
+          description,
+          fileUrl,
+          idToken
+        });
 
         if (result.success) {
             toast({
