@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -53,22 +54,25 @@ export default function RegistrationPage() {
 
 
   useEffect(() => {
-    if (navigator.onLine) {
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-          'size': 'invisible',
-          'callback': (response: any) => {
-            // reCAPTCHA solved, allow signInWithPhoneNumber.
-          }
-        });
-      }
+    if (typeof window !== 'undefined' && navigator.onLine) {
+        if (!window.recaptchaVerifier) {
+            // 'recaptcha-container' is the ID of an element where the reCAPTCHA widget will render
+            window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+                'size': 'invisible',
+                'callback': (response: any) => {
+                    // reCAPTCHA solved, allow signInWithPhoneNumber.
+                    // This callback is particularly useful for reCAPTCHA v2.
+                }
+            });
+        }
     }
+  }, []);
 
+  useEffect(() => {
     const savedName = localStorage.getItem('registration_name');
     const savedPhone = localStorage.getItem('registration_phone');
     if (savedName) setName(savedName);
     if (savedPhone) setPhoneNumber(savedPhone);
-
   }, []);
 
   useEffect(() => {
@@ -100,12 +104,6 @@ export default function RegistrationPage() {
     }
 
     try {
-      if (!window.recaptchaVerifier) {
-         window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-          'size': 'invisible',
-          'callback': () => {}
-        });
-      }
       const appVerifier = window.recaptchaVerifier!;
       const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
       window.confirmationResult = confirmationResult;
@@ -126,6 +124,15 @@ export default function RegistrationPage() {
         variant: "destructive",
       });
       speak(message);
+      
+      // It's possible the verifier expired, so reset it.
+      if (window.recaptchaVerifier) {
+        window.recaptchaVerifier.render().then((widgetId) => {
+          // @ts-ignore
+          grecaptcha.reset(widgetId);
+        })
+      }
+
       return false;
     }
   }
@@ -172,9 +179,13 @@ export default function RegistrationPage() {
             });
         }
     };
-    navigator.serviceWorker.addEventListener('message', handleSyncMessage);
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', handleSyncMessage);
+    }
     return () => {
-        navigator.serviceWorker.removeEventListener('message', handleSyncMessage);
+        if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+            navigator.serviceWorker.removeEventListener('message', handleSyncMessage);
+        }
     }
   }, [t]);
 
@@ -249,12 +260,20 @@ export default function RegistrationPage() {
   };
 
   const handleVoiceInput = (setter: (value: string) => void) => {
-    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-    recognition.lang = language;
-    recognition.onresult = (event) => {
-      setter(event.results[0][0].transcript);
-    };
-    recognition.start();
+    if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = language;
+        recognition.onresult = (event: any) => {
+            setter(event.results[0][0].transcript);
+        };
+        recognition.start();
+    } else {
+        toast({
+            title: "Voice input not supported",
+            description: "Your browser does not support voice input.",
+            variant: "destructive",
+        });
+    }
   };
 
   return (
