@@ -20,8 +20,6 @@ export async function createAppointment(data: AppointmentData) {
     const db = admin.firestore();
     const auth = admin.auth();
     
-    // Use the UID to get user data. This is more reliable than verifying an ID token
-    // in some server environments and requires fewer permissions.
     const userRecord = await auth.getUser(uid);
 
     const appointmentData = {
@@ -39,8 +37,7 @@ export async function createAppointment(data: AppointmentData) {
     return { success: true, id: docRef.id };
   } catch (error: any) {
     console.error('Error creating appointment:', error);
-    // Sanitize error message for the client
-    const errorMessage = error.code ? `Server error (${error.code})` : 'An unknown server error occurred.';
+    const errorMessage = error.message || 'An unknown server error occurred.';
     return { success: false, error: errorMessage };
   }
 }
