@@ -4,12 +4,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import Link from 'next/link';
 
 // This is a free public STUN server provided by Google.
 const servers = {
@@ -92,27 +93,24 @@ export default function VideoPage() {
     const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
 
     peerConnection.onicecandidate = (event) => {
-      event.candidate && addDoc(offerCandidatesRef, event.candidate.toJSON());
+      event.candidate && addDoc(answerCandidatesRef, event.candidate.toJSON());
     };
 
     const createOffer = async () => {
-        const callDoc = await getDoc(callDocRef);
-        if(!callDoc.exists()){
-            const offerDescription = await peerConnection.createOffer();
-            await peerConnection.setLocalDescription(offerDescription);
+        const offerDescription = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offerDescription);
 
-            const offer = {
-                sdp: offerDescription.sdp,
-                type: offerDescription.type,
-            };
-            
-            await setDoc(callDocRef, { offer, creator: user.uid });
-        }
+        const offer = {
+            sdp: offerDescription.sdp,
+            type: offerDescription.type,
+        };
+        
+        await setDoc(callDocRef, { offer, creator: user.uid });
     };
 
     const answerCall = async () => {
         const callSnapshot = await getDoc(callDocRef);
-        if (callSnapshot.exists() && callSnapshot.data().offer && callSnapshot.data().creator !== user.uid) {
+        if (callSnapshot.exists() && callSnapshot.data().offer) {
             const offerDescription = callSnapshot.data().offer;
             await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
             
@@ -125,19 +123,33 @@ export default function VideoPage() {
             };
             
             await updateDoc(callDocRef, { answer });
+
+             // Listen for ICE candidates from the offerer
+            onSnapshot(offerCandidatesRef, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+                    }
+                });
+            });
         }
     }
     
-    // Create an offer if you are the first one in the room
+    // Logic to decide who creates offer and who answers
     getDoc(callDocRef).then(docSnapshot => {
-        if (!docSnapshot.exists()) {
-            createOffer();
-        } else {
+        // if you are the second person to join, you answer
+        if (docSnapshot.exists() && docSnapshot.data().creator !== user.uid) {
             answerCall();
+        } else {
+             // If the doc doesn't exist, or if you are the creator, you might create an offer.
+             // To prevent race conditions, only the designated creator should create the offer.
+             if(!docSnapshot.exists()){
+                createOffer();
+             }
         }
     });
     
-    // Listen for remote answer
+    // Listen for the answer to be set by the other peer.
     onSnapshot(callDocRef, (snapshot) => {
       const data = snapshot.data();
       if (!peerConnection.currentRemoteDescription && data?.answer) {
@@ -146,22 +158,16 @@ export default function VideoPage() {
       }
     });
 
-    // Listen for ICE candidates
-    onSnapshot(offerCandidatesRef, (snapshot) => {
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === 'added') {
-          peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
-        }
-      });
-    });
-
-    onSnapshot(answerCandidatesRef, (snapshot) => {
-        snapshot.docChanges().forEach((change) => {
-            if (change.type === 'added') {
-                peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
-            }
+    // Listen for ICE candidates from the answerer
+    if(peerConnection.currentRemoteDescription){
+        onSnapshot(answerCandidatesRef, (snapshot) => {
+            snapshot.docChanges().forEach((change) => {
+                if (change.type === 'added') {
+                    peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+                }
+            });
         });
-    });
+    }
     
     return () => {
         peerConnection.close();
@@ -178,13 +184,16 @@ export default function VideoPage() {
     }
     setCallEnded(true);
 
-    // Clean up firestore documents
-    const callDocRef = doc(db, 'calls', meetingId);
-    const offerCandidatesSnapshot = await getDocs(collection(callDocRef, 'offerCandidates'));
-    offerCandidatesSnapshot.forEach(async (doc) => await deleteDoc(doc.ref));
-    const answerCandidatesSnapshot = await getDocs(collection(callDocRef, 'answerCandidates'));
-    answerCandidatesSnapshot.forEach(async (doc) => await deleteDoc(doc.ref));
-    await deleteDoc(callDocRef);
+    if(meetingId) {
+        // Clean up firestore documents
+        const callDocRef = doc(db, 'calls', meetingId);
+        const offerCandidatesSnapshot = await getDocs(collection(callDocRef, 'offerCandidates'));
+        offerCandidatesSnapshot.forEach(async (doc) => await deleteDoc(doc.ref));
+        const answerCandidatesSnapshot = await getDocs(collection(callDocRef, 'answerCandidates'));
+        answerCandidatesSnapshot.forEach(async (doc) => await deleteDoc(doc.ref));
+        await deleteDoc(callDocRef);
+    }
+
 
     toast({ title: "Call Ended" });
   };
