@@ -98,10 +98,6 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
         event.streams[0].getTracks().forEach(track => {
           remoteStreamRef.current!.addTrack(track);
         });
-        if (remoteVideoRef.current) {
-            remoteVideoRef.current.srcObject = remoteStreamRef.current;
-        }
-        // When tracks are added, the stream becomes active.
         setIsRemoteStreamActive(true);
       };
 
@@ -177,6 +173,16 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
       handleHangUpClick();
     };
   }, [meetingId, user, authLoading, router, toast]);
+
+  useEffect(() => {
+    if (remoteVideoRef.current && remoteStreamRef.current) {
+        remoteVideoRef.current.srcObject = remoteStreamRef.current;
+        remoteVideoRef.current.play().catch(error => {
+            console.error('Error attempting to play remote video:', error);
+        });
+    }
+  }, [isRemoteStreamActive]);
+
 
   const toggleMute = () => {
     if (localStreamRef.current) {
