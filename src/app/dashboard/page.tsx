@@ -39,7 +39,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { scheduleAppointment } from "@/app/actions/scheduleAppointment";
-import { Loader2, Pill } from "lucide-react";
+import { Loader2, Pill, ClipboardList } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
 type Appointment = {
@@ -123,6 +123,76 @@ export default function DashboardPage() {
     }
   };
 
+  const renderContent = () => {
+    if (loading) {
+      return <div className="flex justify-center items-center p-8"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    }
+
+    if (error) {
+      return <p className="text-destructive text-center p-8">{error}</p>;
+    }
+
+    if (appointments.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
+                <ClipboardList className="w-16 h-16 text-muted-foreground mb-4" />
+                <h3 className="text-2xl font-bold mb-2">No Consultancy Requests</h3>
+                <p className="text-muted-foreground">New patient requests for video consultations will appear here.</p>
+            </div>
+        );
+    }
+
+    return (
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Patient Name</TableHead>
+            <TableHead>Patient Email</TableHead>
+            <TableHead className="w-[30%]">Description</TableHead>
+            <TableHead>Submitted At</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Attachment</TableHead>
+            <TableHead>Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {appointments.map((appointment) => (
+            <TableRow key={appointment.id}>
+              <TableCell>{appointment.userName}</TableCell>
+              <TableCell>{appointment.userEmail}</TableCell>
+              <TableCell className="text-muted-foreground">{appointment.description}</TableCell>
+              <TableCell>{formatTimestamp(appointment.createdAt)}</TableCell>
+              <TableCell>
+                <Badge variant={appointment.status === 'pending' ? 'destructive' : appointment.status === 'scheduled' ? 'default' : 'secondary'}>
+                  {appointment.status}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                {appointment.fileUrl ? (
+                  <Button asChild variant="link">
+                    <Link href={appointment.fileUrl} target="_blank" rel="noopener noreferrer">View File</Link>
+                  </Button>
+                ) : (
+                  'None'
+                )}
+              </TableCell>
+              <TableCell>
+                {appointment.status === 'pending' && (
+                    <Button onClick={() => handleScheduleClick(appointment)}>Accept</Button>
+                )}
+                {appointment.status === 'scheduled' && appointment.meetingId && (
+                    <Button asChild variant="secondary">
+                      <Link href={`/video/${appointment.meetingId}`}>Join Call</Link>
+                    </Button>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
+  };
+
   return (
     <>
       <div className="flex justify-center items-start min-h-screen bg-background p-4 sm:p-6 md:p-8">
@@ -140,57 +210,7 @@ export default function DashboardPage() {
                 <TabsTrigger value="pharmacy" disabled>Pharmacy (Coming Soon)</TabsTrigger>
               </TabsList>
               <TabsContent value="consultancy">
-                {loading && <div className="flex justify-center items-center p-8"><Loader2 className="h-8 w-8 animate-spin" /></div>}
-                {error && <p className="text-destructive text-center p-8">{error}</p>}
-                {!loading && !error && (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Patient Name</TableHead>
-                        <TableHead>Patient Email</TableHead>
-                        <TableHead className="w-[30%]">Description</TableHead>
-                        <TableHead>Submitted At</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Attachment</TableHead>
-                        <TableHead>Action</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {appointments.map((appointment) => (
-                        <TableRow key={appointment.id}>
-                          <TableCell>{appointment.userName}</TableCell>
-                          <TableCell>{appointment.userEmail}</TableCell>
-                          <TableCell className="text-muted-foreground">{appointment.description}</TableCell>
-                          <TableCell>{formatTimestamp(appointment.createdAt)}</TableCell>
-                          <TableCell>
-                            <Badge variant={appointment.status === 'pending' ? 'destructive' : appointment.status === 'scheduled' ? 'default' : 'secondary'}>
-                              {appointment.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            {appointment.fileUrl ? (
-                              <Button asChild variant="link">
-                                <Link href={appointment.fileUrl} target="_blank" rel="noopener noreferrer">View File</Link>
-                              </Button>
-                            ) : (
-                              'None'
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {appointment.status === 'pending' && (
-                                <Button onClick={() => handleScheduleClick(appointment)}>Accept</Button>
-                            )}
-                            {appointment.status === 'scheduled' && appointment.meetingId && (
-                                <Button asChild variant="secondary">
-                                  <Link href={`/video/${appointment.meetingId}`}>Join Call</Link>
-                                </Button>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
+                {renderContent()}
               </TabsContent>
                <TabsContent value="pharmacy">
                   <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-lg">
