@@ -12,6 +12,7 @@ const serializeTimestamp = (timestamp: any) => {
       toDate: () => new Date(timestamp.seconds * 1000),
     };
   }
+  // Handle cases where it might already be serialized
   if (timestamp && timestamp._seconds !== undefined) {
     return {
       ...timestamp,
