@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 const quickLinks = [
-    { name: "Pharmacy Near Me", icon: Store, href: "#" },
+    { name: "Pharmacy Near Me", icon: Store, href: "/pharmacies" },
     { name: "Doctor Appointment", icon: Stethoscope, href: "/consult" },
 ];
 
