@@ -15,11 +15,6 @@
     "hi": "यह कैसे काम करता है",
     "pa": "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ"
   },
-  "learn_more_nav": {
-    "en": "Learn More",
-    "hi": " और जानें",
-    "pa": "ਹੋਰ ਜਾਣੋ"
-  },
   "institution_dashboard_nav": {
     "en": "Institution Dashboard",
     "hi": "संस्था डैशबोर्ड",
@@ -29,6 +24,11 @@
     "en": "Consultancy",
     "hi": "परामर्श",
     "pa": "ਸਲਾਹ"
+  },
+  "medicine_nav": {
+    "en": "Medicine",
+    "hi": "दवा",
+    "pa": "ਦਵਾਈ"
   },
   "video_call_nav": {
     "en": "Video Call",
@@ -62,10 +62,10 @@
       "pa": "ਪ੍ਰਮਾਣਿਤ ਡਾਕਟਰਾਂ ਨਾਲ ਤੁਰੰਤ ਜੁੜੋ। ਸਾਡੇ ਉੱਨਤ ਟੈਲੀਮੈਡੀਸਨ ਪਲੇਟਫਾਰਮ ਨਾਲ ਆਪਣੇ ਘਰ ਦੇ ਆਰਾਮ ਤੋਂ ਮਾਹਰ ਡਾਕਟਰੀ ਦੇਖਭਾਲ ਪ੍ਰਾਪਤ ਕਰੋ।"
     }
   },
-  "learn_more": {
-    "en": "Learn More",
-    "hi": " और जानें",
-    "pa": "ਹੋਰ ਜਾਣੋ"
+  "book_medicine_button": {
+    "en": "Book Medicine",
+    "hi": "दवा बुक करें",
+    "pa": "ਦਵਾਈ ਬੁੱਕ ਕਰੋ"
   },
   "consultancy_button": {
     "en": "Consult a Doctor",
@@ -88,7 +88,7 @@
       "hi": "उपलब्ध",
       "pa": "ਉਪਲਬਧ"
     }
-  },
+},
   "our_services": {
     "en": "Our Services",
     "hi": "हमारी सेवाएं",
@@ -174,11 +174,6 @@
     "4_description": { "en": "Nearby pharmacy stock updates. Show QR to collect medicines.", "hi": "आस-पास की फार्मेसी स्टॉक अपडेट। दवाएं लेने के लिए क्यूआर दिखाएं।", "pa": "ਨੇੜਲੇ ਫਾਰਮੇਸੀ ਸਟਾਕ ਅਪਡੇਟਸ। ਦਵਾਈਆਂ ਲੈਣ ਲਈ QR ਦਿਖਾਓ।" },
     "5_title": { "en": "Emergency Help", "hi": "आपातकालीन सहायता", "pa": "ਐਮਰਜੈਂਸੀ ਮਦਦ" },
     "5_description": { "en": "SOS alert to doctors & hospital. Sends location + patient ID instantly.", "hi": "डॉक्टरों और अस्पताल को एसओएस अलर्ट। तुरंत स्थान + रोगी आईडी भेजता है।", "pa": "ਡਾਕਟਰਾਂ ਅਤੇ ਹਸਪਤਾਲ ਨੂੰ SOS ਚੇਤਾਵਨੀ। ਸਥਾਨ + ਮਰੀਜ਼ ਦੀ ID ਤੁਰੰਤ ਭੇਜਦਾ ਹੈ।" }
-  },
-  "learn_more_title": {
-    "en": "Learn More",
-    "hi": " और जानें",
-    "pa": "ਹੋਰ ਜਾਣੋ"
   },
   "about_sehat": {
     "title": {

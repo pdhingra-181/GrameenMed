@@ -45,6 +45,19 @@ function ConsultancyButton() {
   );
 }
 
+function BookMedicineButton() {
+  const { t } = useLanguage();
+
+  return (
+    <Button size="lg" asChild variant="secondary">
+        <Link href="/medicines">
+            <Pill className="mr-2 h-5 w-5" />
+            {t('book_medicine_button')}
+        </Link>
+    </Button>
+  );
+}
+
 
 export default function Home() {
   const { t } = useLanguage();
@@ -172,6 +185,7 @@ export default function Home() {
             </p>
            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
               <ConsultancyButton />
+              <BookMedicineButton />
            </div>
         </div>
 
