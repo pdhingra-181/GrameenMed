@@ -1,28 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Appointments collection
+    
+    // Allow authenticated users to create their own appointments
+    // Allow institution (any authenticated user for this app) to read and update appointments
     match /appointments/{appointmentId} {
-      // Allow patient to create their own appointment
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-
-      // Allow patient to read and update ONLY their own appointment
-      allow read, update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
-
-      // Allow doctors/admins to read or update any appointment
-      // This assumes a custom claim 'roles' is set on the user's auth token.
-      // allow read, update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'doctor';
+      allow read, update, delete: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
 
-    // Video call signaling data (safe to be open to authenticated users)
-    match /calls/{callId}/{allPaths=**} {
-      allow read, write: if request.auth != null;
+    // Allow authenticated users to create their own medicine requests
+    // Allow institution (any authenticated user for this app) to read and update medicine requests
+    match /medicine_requests/{requestId} {
+      allow read, update, delete: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
 
-    // Allow users to read/write their own user document
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // Allow authenticated users to manage video call signaling documents
+    match /calls/{callId}/{document=**} {
+      allow read, write, delete: if request.auth != null;
     }
   }
 }
