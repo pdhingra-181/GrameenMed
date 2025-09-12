@@ -125,19 +125,17 @@ export default function RegistrationPage() {
             <UserPlus className="h-10 w-10 text-primary" />
           </div>
           <CardTitle className="text-3xl">{isLoginView ? t('Login Form') : t('Registration Form')}</CardTitle>
-          <CardDescription className="text-lg">
-            {isLoginView ? t('login_form_desc') : t('registration_form_desc')}
-          </CardDescription>
+          
         </CardHeader>
         <CardContent>
             <div className="grid w-full items-center gap-6">
               {!isLoginView && (
                 <div className="flex flex-col space-y-2">
-                  <Label htmlFor="name" className="text-lg">{t('full_name_label')}</Label>
+                  <Label htmlFor="name" className="text-lg">{t('Full Name')}</Label>
                   <div className="flex items-center gap-2">
                       <Input 
                         id="name" 
-                        placeholder={t('name_placeholder')}
+                        placeholder={t('Enter your full name')}
                         className="text-lg p-4" 
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -154,7 +152,7 @@ export default function RegistrationPage() {
                 <Input 
                   id="email"
                   type="email"
-                  placeholder={t('email_placeholder')}
+                  placeholder={t('Enter your email')}
                   className="text-lg p-4" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -162,11 +160,11 @@ export default function RegistrationPage() {
                 />
               </div>
               <div className="flex flex-col space-y-2">
-                <Label htmlFor="password" className="text-lg">{t('password_label')}</Label>
+                <Label htmlFor="password" className="text-lg">{t('Password')}</Label>
                 <Input 
                   id="password"
                   type="password"
-                  placeholder={t('password_placeholder')}
+                  placeholder={t('Enter your password')}
                   className="text-lg p-4" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -177,7 +175,7 @@ export default function RegistrationPage() {
         </CardContent>
         <CardFooter className="flex-col gap-4">
             <Button className="w-full text-lg p-6" onClick={handleAuthAction} disabled={isSubmitting}>
-              {isSubmitting ? t('submitting') : (isLoginView ? t('login_button') : t('register_button'))}
+              {isSubmitting ? t('submitting') : (isLoginView ? t('Login') : t('Register'))}
             </Button>
             
             <Button variant="link" onClick={() => setIsLoginView(!isLoginView)}>
@@ -191,7 +189,7 @@ export default function RegistrationPage() {
 
             <Button variant="outline" className="w-full text-lg p-6" onClick={handleGoogleSignIn}>
               <GoogleIcon className="mr-2 h-6 w-6" />
-              {t('google_signin')}
+              {t('Signin with Google')}
             </Button>
 
         </CardFooter>

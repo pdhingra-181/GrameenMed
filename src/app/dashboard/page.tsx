@@ -198,9 +198,9 @@ export default function DashboardPage() {
       <div className="flex justify-center items-start min-h-screen bg-background p-4 sm:p-6 md:p-8">
         <Card className="w-full max-w-6xl bg-card/80 backdrop-blur-sm border-border">
           <CardHeader>
-            <CardTitle className="text-3xl">{t('institution_dashboard_title')}</CardTitle>
+            <CardTitle className="text-3xl">{t('Institution Dashboard')}</CardTitle>
             <CardDescription className="text-lg">
-              {t('institution_dashboard_desc')}
+              {t('Manage patient consultancy requests, monitor statuses, and join calls seamlessly from one place.')}
             </CardDescription>
           </CardHeader>
           <CardContent>
