@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-import { collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 
 // Define types based on your data structure
 type Appointment = {
@@ -42,6 +42,12 @@ function formatTimestamp(timestamp: any) {
   return 'Invalid Date';
 }
 
+function compareTimestamps(a: any, b: any) {
+    const timeA = a?.toDate ? a.toDate().getTime() : (a?._seconds || 0) * 1000;
+    const timeB = b?.toDate ? b.toDate().getTime() : (b?._seconds || 0) * 1000;
+    return timeB - timeA; // For descending order
+}
+
 function AppointmentsTab({ userId }: { userId: string }) {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,12 +58,12 @@ function AppointmentsTab({ userId }: { userId: string }) {
     setLoading(true);
     const q = query(
         collection(db, "appointments"), 
-        where("userId", "==", userId), 
-        orderBy("createdAt", "desc")
+        where("userId", "==", userId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const userAppointments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Appointment));
+        userAppointments.sort((a, b) => compareTimestamps(a.createdAt, b.createdAt));
         setAppointments(userAppointments);
         setLoading(false);
     }, (error) => {
@@ -142,12 +148,12 @@ function MedicineRequestsTab({ userId }: { userId: string }) {
     setLoading(true);
     const q = query(
         collection(db, "medicine_requests"),
-        where("userId", "==", userId),
-        orderBy("createdAt", "desc")
+        where("userId", "==", userId)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const userRequests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MedicineRequest));
+        userRequests.sort((a, b) => compareTimestamps(a.createdAt, b.createdAt));
         setRequests(userRequests);
         setLoading(false);
     }, (error) => {
