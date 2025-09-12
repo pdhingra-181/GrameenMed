@@ -104,9 +104,6 @@ const PharmacyList = ({ pharmacies, onSelectPharmacy }: { pharmacies: google.map
                                 <h3 className="font-semibold">{place.name}</h3>
                                 <p className="text-sm text-muted-foreground">{place.vicinity}</p>
                                 <div className="flex items-center gap-2 mt-1">
-                                    <Badge variant={place.opening_hours?.open_now ? 'default' : 'destructive'}>
-                                        {place.opening_hours?.open_now ? 'Open' : 'Closed'}
-                                    </Badge>
                                     <span className="text-sm">Rating: {place.rating ?? 'N/A'}</span>
                                 </div>
                                 <Button size="sm" variant="link" className="p-0 h-auto mt-2" onClick={() => onSelectPharmacy(place.geometry?.location ?? null)}>
