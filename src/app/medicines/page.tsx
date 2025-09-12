@@ -9,16 +9,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Store, Tag, Stethoscope, ShieldCheck, TestTube, Heart, Wind, Bone, Droplets, Smile, Baby, Shield, Activity, Pill, Loader2, ServerCrash } from "lucide-react";
+import { Search, Store, Stethoscope, TestTube, Heart, Wind, Bone, Droplets, Smile, Baby, Shield, Activity, Pill, Loader2, ServerCrash } from "lucide-react";
 import { getMedicines, Medicine } from "@/app/actions/getMedicines";
 import { MedicineRequestDialog } from "@/components/medicine-request-dialog";
 
 const quickLinks = [
     { name: "Pharmacy Near Me", icon: Store, href: "#" },
-    { name: "Get 20% off on Medicines", icon: Tag, href: "#" },
     { name: "Doctor Appointment", icon: Stethoscope, href: "/consult" },
-    { name: "Health Insurance", icon: ShieldCheck, href: "#" },
-    { name: "Lab Tests", icon: TestTube, href: "#" },
 ];
 
 const healthConditions = [
@@ -127,7 +124,7 @@ export default function MedicinePage() {
 
       <div className="container mx-auto p-4 md:p-8">
         {/* Quick Links Section */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
+        <div className="grid grid-cols-2 gap-4 mb-12 max-w-md mx-auto">
             {quickLinks.map((link) => {
                 const Icon = link.icon;
                 return (
