@@ -125,8 +125,8 @@ export default function MedicinePage() {
 
       <div className="container mx-auto p-4 md:p-8">
         {/* Quick Links Section */}
-        <div className="grid grid-cols-2 gap-4 mb-12 max-w-lg mx-auto">
-            {quickLinks.filter(l => l.name !== 'Book Medicines').map((link) => {
+        <div className="grid grid-cols-3 gap-4 mb-12 max-w-lg mx-auto">
+            {quickLinks.map((link) => {
                 const Icon = link.icon;
                 return (
                     <Card key={link.name} className="flex flex-col items-center justify-center p-4 hover:shadow-lg transition-shadow cursor-pointer">
