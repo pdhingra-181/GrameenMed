@@ -1,16 +1,28 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow any authenticated user to create, read, and write to the 'calls' collection.
-    // This is necessary for the WebRTC signaling to work.
-    match /calls/{callId}/{document=**} {
+
+    // Appointments collection
+    match /appointments/{appointmentId} {
+      // Allow patient to create their own appointment
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+
+      // Allow patient to read and update ONLY their own appointment
+      allow read, update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+
+      // Allow doctors/admins to read or update any appointment
+      // This assumes a custom claim 'roles' is set on the user's auth token.
+      // allow read, update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'doctor';
+    }
+
+    // Video call signaling data (safe to be open to authenticated users)
+    match /calls/{callId}/{allPaths=**} {
       allow read, write: if request.auth != null;
     }
 
-    // Secure all other collections by default.
-    // Only allow reads/writes if the user is the owner of the document.
-    match /{path=**}/_/{document=**} {
-      allow read, write: if false;
+    // Allow users to read/write their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
