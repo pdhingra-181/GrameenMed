@@ -201,10 +201,8 @@
     "5_title": { "en": "Offline-First Advantage", "hi": "ऑफ़लाइन-फर्स्ट सुविधा", "pa": "ਔਫਲਾਈਨ-ਪਹਿਲਾਂ ਲਾਭ" },
     "5_description": { "en": "Works with poor connectivity and syncs when back online.", "hi": "खराब कनेक्टिविटी के साथ काम करता है और वापस ऑनलाइन होने पर सिंक हो जाता है।", "pa": "ਮਾੜੀ ਕਨੈਕਟੀਵਿਟੀ ਨਾਲ ਕੰਮ ਕਰਦਾ ਹੈ ਅਤੇ ਵਾਪਸ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ ਸਿੰਕ ਹੁੰਦਾ ਹੈ।" }
   },
-  "institution_dashboard": {
-    "title": { "en": "Institution Dashboard", "hi": "संस्था डैशबोर्ड", "pa": "ਸੰਸਥਾ ਡੈਸ਼ਬੋਰਡ" },
-    "desc": { "en": "Manage incoming patient consultancy requests, schedule appointments, and view institutional data.", "hi": "आने वाले रोगी परामर्श अनुरोधों का प्रबंधन करें, अपॉइंटमेंट शेड्यूल करें और संस्थागत डेटा देखें।", "pa": "ਆਉਣ ਵਾਲੇ ਮਰੀਜ਼ਾਂ ਦੀ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ, ਮੁਲਾਕਾਤਾਂ ਤਹਿ ਕਰੋ, ਅਤੇ ਸੰਸਥਾਗਤ ਡੇਟਾ ਵੇਖੋ।" }
-  },
+  "institution_dashboard_title": { "en": "Consultancy Requests", "hi": "परामर्श अनुरोध", "pa": "ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀਆਂ ਬੇਨਤੀਆਂ" },
+  "institution_dashboard_desc": { "en": "Manage incoming patient consultancy requests, schedule appointments, and view institutional data.", "hi": "आने वाले रोगी परामर्श अनुरोधों का प्रबंधन करें, अपॉइंटमेंट शेड्यूल करें और संस्थागत डेटा देखें।", "pa": "ਆਉਣ ਵਾਲੇ ਮਰੀਜ਼ਾਂ ਦੀ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ, ਮੁਲਾਕਾਤਾਂ ਤਹਿ ਕਰੋ, ਅਤੇ ਸੰਸਥਾਗਤ ਡੇਟਾ ਵੇਖੋ।" },
   "view_all": { "en": "View All", "hi": "सभी देखें", "pa": "ਸਾਰੇ ਵੇਖੋ" },
   "table": {
     "patient": { "en": "Patient", "hi": "मरीज़", "pa": "ਮਰੀਜ਼" },
@@ -290,42 +288,42 @@
         "en": "Please provide details about your problem.",
         "hi": "कृपया अपनी समस्या के बारे में विवरण प्रदान करें।",
         "pa": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਸਮੱਸਿਆ ਬਾਰੇ ਵੇਰਵੇ ਪ੍ਰਦਾਨ ਕਰੋ।"
-    },
-    "problem_description_label": {
-        "en": "Problem Description",
-        "hi": "समस्या का विवरण",
-        "pa": "ਸਮੱਸਿਆ ਦਾ ਵੇਰਵਾ"
-    },
-    "problem_description_placeholder": {
-        "en": "Describe your symptoms and medical history here...",
-        "hi": "यहां अपने लक्षण और चिकित्सा इतिहास का वर्णन करें...",
-        "pa": "ਇੱਥੇ ਆਪਣੇ ਲੱਛਣਾਂ ਅਤੇ ਡਾਕਟਰੀ ਇਤਿਹਾਸ ਦਾ ਵਰਣਨ ਕਰੋ..."
-    },
-    "prescription_upload_label": {
-        "en": "Upload Prescription (Optional)",
-        "hi": "पर्चे अपलोड करें (वैकल्पिक)",
-        "pa": "ਨੁਸਖ਼ਾ ਅੱਪਲੋਡ ਕਰੋ (ਵਿਕਲਪਿਕ)"
-    },
-    "choose_file": {
-        "en": "Choose an image or PDF file",
-        "hi": "एक छवि या पीडीएफ फ़ाइल चुनें",
-        "pa": "ਇੱਕ ਚਿੱਤਰ ਜਾਂ PDF ਫਾਈਲ ਚੁਣੋ"
-    },
-    "file_type_hint": {
-        "en": "You can upload an image (JPG, PNG) or a PDF file.",
-        "hi": "आप एक छवि (JPG, PNG) या एक PDF फ़ाइल अपलोड कर सकते हैं।",
-        "pa": "ਤੁਸੀਂ ਇੱਕ ਚਿੱਤਰ (JPG, PNG) ਜਾਂ ਇੱਕ PDF ਫਾਈਲ ਅੱਪਲੋਡ ਕਰ ਸਕਦੇ ਹੋ।"
-    },
-    "submit_request": {
-        "en": "Submit Request",
-        "hi": "अनुरोध भेजें",
-        "pa": "ਬੇਨਤੀ ਦਰਜ ਕਰੋ"
-    },
-    "submitting": {
-        "en": "Submitting...",
-        "hi": "भेज रहा है...",
-        "pa": "ਜਮ੍ਹਾਂ ਕਰ ਰਿਹਾ ਹੈ..."
     }
+  },
+  "problem_description_label": {
+    "en": "Problem Description",
+    "hi": "समस्या का विवरण",
+    "pa": "ਸਮੱਸਿਆ ਦਾ ਵੇਰਵਾ"
+  },
+  "problem_description_placeholder": {
+      "en": "Describe your symptoms and medical history here...",
+      "hi": "यहां अपने लक्षण और चिकित्सा इतिहास का वर्णन करें...",
+      "pa": "ਇੱਥੇ ਆਪਣੇ ਲੱਛਣਾਂ ਅਤੇ ਡਾਕਟਰੀ ਇਤਿਹਾਸ ਦਾ ਵਰਣਨ ਕਰੋ..."
+  },
+  "prescription_upload_label": {
+      "en": "Upload Prescription (Optional)",
+      "hi": "पर्चे अपलोड करें (वैकल्पिक)",
+      "pa": "ਨੁਸਖ਼ਾ ਅੱਪਲੋਡ ਕਰੋ (ਵਿਕਲਪਿਕ)"
+  },
+  "choose_file": {
+      "en": "Choose an image or PDF file",
+      "hi": "एक छवि या पीडीएफ फ़ाइल चुनें",
+      "pa": "ਇੱਕ ਚਿੱਤਰ ਜਾਂ PDF ਫਾਈਲ ਚੁਣੋ"
+  },
+  "file_type_hint": {
+      "en": "You can upload an image (JPG, PNG) or a PDF file.",
+      "hi": "आप एक छवि (JPG, PNG) या एक PDF फ़ाइल अपलोड कर सकते हैं।",
+      "pa": "ਤੁਸੀਂ ਇੱਕ ਚਿੱਤਰ (JPG, PNG) ਜਾਂ ਇੱਕ PDF ਫਾਈਲ ਅੱਪਲੋਡ ਕਰ ਸਕਦੇ ਹੋ।"
+  },
+  "submit_request": {
+      "en": "Submit Request",
+      "hi": "अनुरोध भेजें",
+      "pa": "ਬੇਨਤੀ ਦਰਜ ਕਰੋ"
+  },
+  "submitting": {
+      "en": "Submitting...",
+      "hi": "भेज रहा है...",
+      "pa": "ਜਮ੍ਹਾਂ ਕਰ ਰਿਹਾ ਹੈ..."
   },
   "Consultancy": {
     "en": "Consultancy",
