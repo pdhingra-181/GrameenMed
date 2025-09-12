@@ -22,6 +22,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db as firestoreDb } from '@/lib/firebase'; // Client-side firestore instance
+import { Logo } from './logo';
 
 type Appointment = {
   id: string;
@@ -117,7 +118,7 @@ export function Header() {
     <header className="bg-transparent sticky top-0 z-40 w-full">
       <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
-          <Heart className="h-7 w-7 text-foreground" />
+          <Logo className="h-8 w-8 text-foreground" />
           <h1 className="text-2xl font-bold text-foreground tracking-tight">
             {t('app_title')}
           </h1>
@@ -137,7 +138,7 @@ export function Header() {
           </Link>
           <Link href="/video-call" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
               <Video className="h-4 w-4" />
-              {t('video_call_nav')}
+              {t('consultancy_nav')}
           </Link>
         </nav>
         <div className="flex items-center gap-4">

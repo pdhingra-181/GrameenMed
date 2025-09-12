@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Header } from '@/components/header';
@@ -9,7 +10,7 @@ import { LanguageToggle } from '@/components/language-toggle';
 
 
 export const metadata: Metadata = {
-  title: 'Sehat',
+  title: 'TeleMed',
   description: 'Healthcare Reimagined',
   manifest: '/manifest.json',
 };
