@@ -101,7 +101,7 @@ export default function VideoPage() {
 
     // Get candidates for caller, save to db
     peerConnection.onicecandidate = (event) => {
-      event.candidate && addDoc(offerRef, event.candidate.toJSON());
+      event.candidate && addDoc(answerRef, event.candidate.toJSON());
     };
 
     // Create offer
@@ -146,7 +146,7 @@ export default function VideoPage() {
     });
     
     // When answered, add candidate to peer connection
-    const unsubscribeAnswer = onSnapshot(query(answerRef), (snapshot) => {
+    const unsubscribeAnswer = onSnapshot(query(offerRef), (snapshot) => {
       snapshot.docChanges().forEach((change) => {
         if (change.type === 'added') {
           const candidate = new RTCIceCandidate(change.doc.data());
@@ -154,16 +154,6 @@ export default function VideoPage() {
         }
       });
     });
-
-    const unsubscribeOffer = onSnapshot(query(offerRef), (snapshot) => {
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === 'added') {
-          const candidate = new RTCIceCandidate(change.doc.data());
-          peerConnection.addIceCandidate(candidate);
-        }
-      });
-    });
-
 
     return () => {
         if(peerConnection) {
@@ -171,7 +161,6 @@ export default function VideoPage() {
         }
         unsubscribeCall();
         unsubscribeAnswer();
-        unsubscribeOffer();
     }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -241,9 +230,25 @@ export default function VideoPage() {
 
   return (
     <div className="flex flex-col h-screen bg-black text-white p-4">
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 relative">
-        <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover rounded-lg bg-gray-900" />
-        <video ref={localVideoRef} autoPlay playsInline muted className="w-48 h-36 object-cover rounded-lg bg-gray-800 absolute bottom-4 right-4 md:static md:w-full md:h-full" />
+       <div className="relative flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="relative w-full h-full">
+            <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover rounded-lg bg-gray-900" />
+            {!remoteStream?.active && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-900 rounded-lg">
+                    <div className="text-center">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+                        <p>Waiting for the other person to join...</p>
+                    </div>
+                </div>
+            )}
+        </div>
+        <div className="relative w-full h-full hidden md:block">
+             <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover rounded-lg bg-gray-800" />
+        </div>
+        {/* Mobile picture-in-picture */}
+        <div className="absolute bottom-6 right-6 w-32 h-48 md:hidden">
+            <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover rounded-lg bg-gray-800 border-2 border-gray-700" />
+        </div>
       </div>
 
       <div className="flex justify-center items-center gap-4 p-4 mt-4 bg-gray-900/50 rounded-full max-w-xs mx-auto">
@@ -260,4 +265,3 @@ export default function VideoPage() {
     </div>
   );
 }
-
