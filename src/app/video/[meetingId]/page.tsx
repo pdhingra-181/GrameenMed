@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useRef, use } from 'react';
+import { useEffect, useRef, useState, use } from 'react';
 import {
   collection,
   doc,
@@ -32,11 +32,11 @@ const servers = {
 export default function VideoPage({ params }: { params: Promise<{ meetingId: string }> }) {
   const { meetingId } = use(params);
   
-  const [isMuted, setIsMuted] = use.useState(false);
-  const [isCameraOff, setIsCameraOff] = use.useState(false);
-  const [callEnded, setCallEnded] = use.useState(false);
-  const [hasPermissions, setHasPermissions] = use.useState(false);
-  const [loading, setLoading] = use.useState(true);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isCameraOff, setIsCameraOff] = useState(false);
+  const [callEnded, setCallEnded] = useState(false);
+  const [hasPermissions, setHasPermissions] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
