@@ -12,8 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-import { getUserAppointments } from "@/app/actions/getUserAppointments";
-import { getUserMedicineRequests } from "@/app/actions/getUserMedicineRequests";
+import { collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
 
 // Define types based on your data structure
 type Appointment = {
@@ -48,15 +47,25 @@ function AppointmentsTab({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchAppointments = async () => {
-      setLoading(true);
-      const result = await getUserAppointments(userId);
-      if (result.success) {
-        setAppointments(result.appointments as Appointment[]);
-      }
-      setLoading(false);
-    };
-    fetchAppointments();
+    if (!userId) return;
+    
+    setLoading(true);
+    const q = query(
+        collection(db, "appointments"), 
+        where("userId", "==", userId), 
+        orderBy("createdAt", "desc")
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const userAppointments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Appointment));
+        setAppointments(userAppointments);
+        setLoading(false);
+    }, (error) => {
+        console.error("Error fetching user appointments:", error);
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [userId]);
 
   if (loading) {
@@ -128,15 +137,25 @@ function MedicineRequestsTab({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchRequests = async () => {
-      setLoading(true);
-      const result = await getUserMedicineRequests(userId);
-      if (result.success) {
-        setRequests(result.requests as MedicineRequest[]);
-      }
-      setLoading(false);
-    };
-    fetchRequests();
+    if (!userId) return;
+
+    setLoading(true);
+    const q = query(
+        collection(db, "medicine_requests"),
+        where("userId", "==", userId),
+        orderBy("createdAt", "desc")
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const userRequests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MedicineRequest));
+        setRequests(userRequests);
+        setLoading(false);
+    }, (error) => {
+        console.error("Error fetching user medicine requests:", error);
+        setLoading(false);
+    });
+    
+    return () => unsubscribe();
   }, [userId]);
 
   if (loading) {
