@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where, Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Loader2 } from 'lucide-react';
@@ -41,19 +41,13 @@ export default function VideoPage() {
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   
   useEffect(() => {
-    if (!user || !meetingId) return;
+    if (!user || !meetingId || typeof window === 'undefined') return;
 
-    let localStream: MediaStream;
-    let peerConnection: RTCPeerConnection;
-    const remoteStream = new MediaStream();
+    let unsubscribes: Unsubscribe[] = [];
 
-    const callDocRef = doc(db, 'calls', meetingId);
-    const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
-    const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
-
-    const setupMedia = async () => {
+    const startCallLogic = async () => {
         try {
-            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            const localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
             localStreamRef.current = localStream;
             if (localVideoRef.current) {
                 localVideoRef.current.srcObject = localStream;
@@ -68,18 +62,19 @@ export default function VideoPage() {
                 description: "Please enable permissions to join the call."
             });
             setIsConnecting(false);
-            throw error; // Stop execution
+            return; // Stop execution
         }
-    };
-    
-    const setupConnection = () => {
-        peerConnection = new RTCPeerConnection(servers);
-        pc.current = peerConnection;
 
-        localStream.getTracks().forEach(track => {
-            peerConnection.addTrack(track, localStream);
+        pc.current = new RTCPeerConnection(servers);
+        const peerConnection = pc.current;
+
+        // Push tracks from local stream to peer connection
+        localStreamRef.current.getTracks().forEach(track => {
+            peerConnection.addTrack(track, localStreamRef.current!);
         });
 
+        // Setup remote stream
+        const remoteStream = new MediaStream();
         if (remoteVideoRef.current) {
             remoteVideoRef.current.srcObject = remoteStream;
         }
@@ -89,17 +84,21 @@ export default function VideoPage() {
             event.streams[0].getTracks().forEach(track => {
                 remoteStream.addTrack(track);
             });
-            setIsConnecting(false);
+            setIsConnecting(false); // We have a remote track, so connection is establishing
         };
         
         peerConnection.onconnectionstatechange = () => {
-            if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed' || peerConnection.connectionState === 'closed') {
-                handleHangUp();
-            }
              if (peerConnection.connectionState === 'connected') {
               setIsConnecting(false);
             }
+            if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed' || peerConnection.connectionState === 'closed') {
+               if(!callEnded) handleHangUp(false);
+            }
         };
+
+        const callDocRef = doc(db, 'calls', meetingId);
+        const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
+        const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
 
         peerConnection.onicecandidate = (event) => {
             if (event.candidate) {
@@ -112,23 +111,40 @@ export default function VideoPage() {
                 });
             }
         };
-    };
-
-    const startCall = async () => {
-        await setupMedia();
-        setupConnection();
         
+        // --- Signaling ---
         const callDocSnap = await getDoc(callDocRef);
 
         if (!callDocSnap.exists()) {
-            // Caller side
+            // 1. Caller creates offer
             const offerDescription = await peerConnection.createOffer();
             await peerConnection.setLocalDescription(offerDescription);
             const offer = { sdp: offerDescription.sdp, type: offerDescription.type };
             await setDoc(callDocRef, { offer });
 
+            // Listen for answer
+            const unsubAnswer = onSnapshot(callDocRef, (snapshot) => {
+                const data = snapshot.data();
+                if (!peerConnection.currentRemoteDescription && data?.answer) {
+                    const answerDescription = new RTCSessionDescription(data.answer);
+                    peerConnection.setRemoteDescription(answerDescription);
+                }
+            });
+            unsubscribes.push(unsubAnswer);
+
+            // Listen for ICE candidates from answerer
+            const unsubAnswerCandidates = onSnapshot(answerCandidatesRef, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        const candidate = new RTCIceCandidate(change.doc.data());
+                        peerConnection.addIceCandidate(candidate);
+                    }
+                });
+            });
+            unsubscribes.push(unsubAnswerCandidates);
+
         } else {
-            // Answerer side
+            // 2. Answerer joins
             const offerDescription = callDocSnap.data().offer;
             await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
 
@@ -137,66 +153,43 @@ export default function VideoPage() {
 
             const answer = { type: answerDescription.type, sdp: answerDescription.sdp };
             await updateDoc(callDocRef, { answer });
+            
+            // Listen for ICE candidates from caller
+            const unsubOfferCandidates = onSnapshot(offerCandidatesRef, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        const candidate = new RTCIceCandidate(change.doc.data());
+                        peerConnection.addIceCandidate(candidate);
+                    }
+                });
+            });
+            unsubscribes.push(unsubOfferCandidates);
         }
     };
     
-    startCall().catch(console.error);
-
-    // Listeners that should persist
-    const unsubAnswer = onSnapshot(callDocRef, (snapshot) => {
-      const data = snapshot.data();
-      if (pc.current && !pc.current.currentRemoteDescription && data?.answer) {
-        const answerDescription = new RTCSessionDescription(data.answer);
-        pc.current.setRemoteDescription(answerDescription);
-      }
-    });
-
-    const unsubOfferCandidates = onSnapshot(offerCandidatesRef, (snapshot) => {
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === 'added') {
-          const candidate = new RTCIceCandidate(change.doc.data());
-          if (pc.current?.remoteDescription) { // Only add candidates after remote description is set
-            pc.current.addIceCandidate(candidate);
-          }
-        }
-      });
-    });
-
-    const unsubAnswerCandidates = onSnapshot(answerCandidatesRef, (snapshot) => {
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === 'added') {
-          const candidate = new RTCIceCandidate(change.doc.data());
-          if (pc.current?.remoteDescription) {
-             pc.current.addIceCandidate(candidate);
-          }
-        }
-      });
-    });
-
+    startCallLogic();
 
     return () => {
-      unsubAnswer();
-      unsubOfferCandidates();
-      unsubAnswerCandidates();
-      handleHangUp(true);
+        handleHangUp(true);
+        unsubscribes.forEach(unsub => unsub());
     };
   }, [meetingId, user]);
 
 
   const handleHangUp = async (isCleanup = false) => {
-    if (callEnded || (!pc.current && !localStreamRef.current)) return;
-
-    setCallEnded(true);
-    setIsConnecting(false);
+     if (callEnded) return;
+     setCallEnded(true);
+     setIsConnecting(false);
 
     if (pc.current) {
         pc.current.close();
-        pc.current = null;
     }
     if (localStreamRef.current) {
         localStreamRef.current.getTracks().forEach(track => track.stop());
-        localStreamRef.current = null;
     }
+    
+    pc.current = null;
+    localStreamRef.current = null;
     
     if (localVideoRef.current) localVideoRef.current.srcObject = null;
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
@@ -305,3 +298,5 @@ export default function VideoPage() {
     </div>
   );
 }
+
+    
