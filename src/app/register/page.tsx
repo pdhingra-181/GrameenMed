@@ -118,7 +118,7 @@ export default function RegistrationPage() {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-background p-2 sm:p-6 md:p-8">
+    <div className="flex justify-center items-center min-h-screen bg-background p-4 h-16 sm:p-6 md:p-8">
       <Card className="w-full max-w-md bg-card/80 backdrop-blur-sm border-border">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">

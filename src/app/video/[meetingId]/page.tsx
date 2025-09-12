@@ -43,6 +43,7 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
   const [callEnded, setCallEnded] = useState(false);
   const [hasPermissions, setHasPermissions] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isRemoteStreamActive, setIsRemoteStreamActive] = useState(false);
 
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
@@ -100,6 +101,8 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
         if (remoteVideoRef.current) {
             remoteVideoRef.current.srcObject = remoteStreamRef.current;
         }
+        // When tracks are added, the stream becomes active.
+        setIsRemoteStreamActive(true);
       };
 
       const callDocRef = doc(db, 'calls', meetingId);
@@ -192,6 +195,7 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
   const handleHangUpClick = async () => {
     if (callEnded) return;
     setCallEnded(true);
+    setIsRemoteStreamActive(false);
 
     if (peerConnectionRef.current) {
         peerConnectionRef.current.close();
@@ -246,7 +250,7 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
         {/* Remote Video */}
         <div className="relative w-full h-full bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center">
             <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
-             { !(remoteStreamRef.current && remoteStreamRef.current.active) &&
+             { !isRemoteStreamActive &&
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80">
                     <div className="text-center">
                         <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
