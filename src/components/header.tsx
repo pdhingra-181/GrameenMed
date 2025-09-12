@@ -127,9 +127,6 @@ export function Header() {
           <Link href="/#services-section" onClick={(e) => handleScrollClick(e, 'services-section')} className="hover:text-primary transition-colors" prefetch={false}>
             {t('services_nav')}
           </Link>
-          <Link href="/#how-it-works-section" onClick={(e) => handleScrollClick(e, 'how-it-works-section')} className="hover:text-primary transition-colors" prefetch={false}>
-            {t('how_it_works_nav')}
-          </Link>
           <Link href="/dashboard" className="hover:text-primary transition-colors" prefetch={false}>
               {t('institution_dashboard_nav')}
           </Link>

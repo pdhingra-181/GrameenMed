@@ -113,41 +113,7 @@ export default function Home() {
     }
   ];
   
-  const howItWorksSteps = [
-    {
-      icon: <UserPlus className="w-12 h-12 text-accent" />,
-      title: "Register",
-      description: "Sign up with phone OTP. Select preferred language.",
-    },
-    {
-      icon: <ClipboardList className="w-12 h-12 text-accent" />,
-      title: "Enter Symptoms",
-      description: "Choose from pictograms or use voice input. AI triage suggests next step.",
-    },
-    {
-      icon: <Calendar className="w-12 h-12 text-accent" />,
-      title: "Book Consultation",
-      description: "Choose doctor/institution. Offline-first appointment booking.",
-    },
-    {
-      icon: <Pill className="w-12 h-12 text-accent" />,
-      title: "Get Prescription",
-      description: "Doctor issues QR-enabled prescription. Viewable offline + printable.",
-    },
-    {
-      icon: <Warehouse className="w-12 h-12 text-accent" />,
-      title: "Collect Medicines",
-      description: "Nearby pharmacy stock updates. Show QR to collect medicines.",
-    },
-    {
-      icon: <Siren className="w-12 h-12 text-accent" />,
-      title: "Emergency Help",
-      description: "SOS alert to doctors & hospital. Sends location + patient ID instantly.",
-    }
-  ];
-
   const servicesRef = useRef<HTMLDivElement>(null);
-  const howItWorksRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
     // This is a workaround to handle the case where the user clicks a link
@@ -157,11 +123,6 @@ export default function Home() {
       if (window.location.hash === '#services-section') {
         setTimeout(() => {
           servicesRef.current?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      }
-      if (window.location.hash === '#how-it-works-section') {
-        setTimeout(() => {
-          howItWorksRef.current?.scrollIntoView({ behavior: 'smooth' });
         }, 100);
       }
     };
@@ -222,36 +183,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how-it-works-section" ref={howItWorksRef} className="w-full py-12 md:py-24 bg-cyan-100">
-        <div className="container mx-auto px-4 md:px-6">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">{t('how_it_works')}</h2>
-          <div className="relative">
-             <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-primary/20 -translate-y-1/2"></div>
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-8">
-              {howItWorksSteps.map((step, index) => (
-                <div key={index} className="flex flex-col items-center text-center group">
-                  <div className="relative z-10">
-                    <div className="w-24 h-24 rounded-full bg-card border-4 border-primary/30 flex items-center justify-center group-hover:border-accent transition-colors duration-300">
-                      {step.icon}
-                    </div>
-                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-bold text-lg -mt-12">
-                      {index + 1}
-                    </div>
-                  </div>
-                  <Card className="bg-transparent border-0 shadow-none mt-4 w-full">
-                    <CardHeader className="p-0">
-                      <CardTitle className="text-lg font-bold">{t(`how_it_works_steps_${index}_title`)}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-0 mt-2">
-                      <p className="text-foreground/80 text-base">{t(`how_it_works_steps_${index}_description`)}</p>
-                    </CardContent>
-                  </Card>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
