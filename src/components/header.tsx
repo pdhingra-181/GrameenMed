@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Calendar, Phone, LogOut, Video, Pill } from 'lucide-react';
+import { Calendar, Phone, LogOut, Video, Pill, LayoutGrid, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -124,10 +124,12 @@ export function Header() {
           </h1>
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-foreground">
-          <Link href="/#services-section" onClick={(e) => handleScrollClick(e, 'services-section')} className="hover:text-primary transition-colors" prefetch={false}>
+          <Link href="/#services-section" onClick={(e) => handleScrollClick(e, 'services-section')} className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
+            <LayoutGrid className="h-4 w-4" />
             {t('services_nav')}
           </Link>
-          <Link href="/dashboard" className="hover:text-primary transition-colors" prefetch={false}>
+          <Link href="/dashboard" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
+              <LayoutDashboard className="h-4 w-4" />
               {t('institution_dashboard_nav')}
           </Link>
           <Link href="/medicines" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
