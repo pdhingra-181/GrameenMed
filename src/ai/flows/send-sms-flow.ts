@@ -57,9 +57,9 @@ const sendEmergencyCallFlow = ai.defineFlow(
 
     let messageToSay = `Emergency alert. Type of emergency is ${type}. Location is latitude ${latitude.toFixed(5)}, longitude ${longitude.toFixed(5)}.`;
     if (details) {
-        messageToSay += ` Additional details provided: ${details}`;
+        messageToSay += ` Additional details provided: ${details}.`;
     }
-    messageToSay += " Repeating. " + messageToSay;
+    messageToSay += ` Repeating. ${messageToSay}`;
 
     const twiml = `<Response><Say>${messageToSay}</Say></Response>`;
 
