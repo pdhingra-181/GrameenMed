@@ -68,6 +68,12 @@ export function Header() {
             <LayoutGrid className="h-4 w-4" />
             {t('services_nav')}
           </Link>
+          { user && (
+            <Link href="/profile" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
+              <User className="h-4 w-4" />
+              <span>My Profile</span>
+            </Link>
+          )}
           <Link href="/dashboard" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
               <LayoutDashboard className="h-4 w-4" />
               {t('institution_dashboard_nav')}
@@ -112,13 +118,6 @@ export function Header() {
                     </p>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/profile">
-                    <User className="mr-2 h-4 w-4" />
-                    <span>My Profile</span>
-                  </Link>
-                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut}>
                   <LogOut className="mr-2 h-4 w-4" />
