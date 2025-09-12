@@ -16,6 +16,7 @@ import { MedicineRequestDialog } from "@/components/medicine-request-dialog";
 const quickLinks = [
     { name: "Pharmacy Near Me", icon: Store, href: "#" },
     { name: "Doctor Appointment", icon: Stethoscope, href: "/consult" },
+    { name: "Book Medicines", icon: Pill, href: "#" },
 ];
 
 const healthConditions = [
@@ -124,7 +125,7 @@ export default function MedicinePage() {
 
       <div className="container mx-auto p-4 md:p-8">
         {/* Quick Links Section */}
-        <div className="grid grid-cols-2 gap-4 mb-12 max-w-md mx-auto">
+        <div className="grid grid-cols-3 gap-4 mb-12 max-w-lg mx-auto">
             {quickLinks.map((link) => {
                 const Icon = link.icon;
                 return (
