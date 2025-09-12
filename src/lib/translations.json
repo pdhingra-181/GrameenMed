@@ -25,6 +25,11 @@
     "hi": "संस्था डैशबोर्ड",
     "pa": "ਸੰਸਥਾ ਡੈਸ਼ਬੋਰਡ"
   },
+  "video_call_nav": {
+    "en": "Video Call",
+    "hi": "वीडियो कॉल",
+    "pa": "ਵੀਡੀਓ ਕਾਲ"
+  },
   "registration_form_nav": {
     "en": "Registration Form",
     "hi": "पंजीकरण फॉर्म",
@@ -278,6 +283,28 @@
         "en": "Submitting...",
         "hi": "भेज रहा है...",
         "pa": "ਜਮ੍ਹਾਂ ਕਰ ਰਿਹਾ ਹੈ..."
+    }
+  },
+  "video_call": {
+    "title": {
+        "en": "Video Consultation",
+        "hi": "वीडियो परामर्श",
+        "pa": "ਵੀਡੀਓ ਸਲਾਹ"
+    },
+    "desc": {
+        "en": "Join the video call as a patient or a doctor. For testing, you can open each link in a separate browser window (e.g., one in a normal window and one in incognito).",
+        "hi": "रोगी या डॉक्टर के रूप में वीडियो कॉल में शामिल हों। परीक्षण के लिए, आप प्रत्येक लिंक को एक अलग ब्राउज़र विंडो में खोल सकते हैं (उदाहरण के लिए, एक सामान्य विंडो में और एक गुप्त मोड में)।",
+        "pa": "ਮਰੀਜ਼ ਜਾਂ ਡਾਕਟਰ ਵਜੋਂ ਵੀਡੀਓ ਕਾਲ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ। ਜਾਂਚ ਲਈ, ਤੁਸੀਂ ਹਰੇਕ ਲਿੰਕ ਨੂੰ ਇੱਕ ਵੱਖਰੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੰਡੋ ਵਿੱਚ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ (ਉਦਾਹਰਨ ਲਈ, ਇੱਕ ਆਮ ਵਿੰਡੋ ਵਿੱਚ ਅਤੇ ਇੱਕ ਇਨਕੋਗਨਿਟੋ ਵਿੱਚ)।"
+    },
+    "patient": {
+        "en": "Join as Patient",
+        "hi": "रोगी के रूप में शामिल हों",
+        "pa": "ਮਰੀਜ਼ ਵਜੋਂ ਸ਼ਾਮਲ ਹੋਵੋ"
+    },
+    "doctor": {
+        "en": "Join as Doctor",
+        "hi": "डॉक्टर के रूप में शामिल हों",
+        "pa": "ਡਾਕਟਰ ਵਜੋਂ ਸ਼ਾਮਲ ਹੋਵੋ"
     }
   },
   "toast": {

@@ -135,9 +135,9 @@ export function Header() {
           <Link href="/dashboard" className="hover:text-primary transition-colors" prefetch={false}>
               {t('institution_dashboard_nav')}
           </Link>
-          <Link href="/video-test" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
-              <TestTube className="h-4 w-4" />
-              Video Test
+          <Link href="/video-call" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
+              <Video className="h-4 w-4" />
+              {t('video_call_nav')}
           </Link>
         </nav>
         <div className="flex items-center gap-4">
