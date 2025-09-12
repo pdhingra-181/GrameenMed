@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Loader2 } from 'lucide-react';
@@ -28,7 +28,7 @@ export default function VideoPage() {
   const [user, loading] = useAuthState(auth);
   const { toast } = useToast();
 
-  const [pc, setPc] = useState<RTCPeerConnection | null>(null);
+  const pc = useRef<RTCPeerConnection | null>(null);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   
@@ -40,6 +40,7 @@ export default function VideoPage() {
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   
+  // 1. Get user media
   useEffect(() => {
     const setupMedia = async () => {
       try {
@@ -59,83 +60,76 @@ export default function VideoPage() {
         });
       }
     };
+
     if (user && !localStream) {
         setupMedia();
     }
   }, [user, toast, localStream]);
   
 
+  // 2. Setup WebRTC connection and signaling
   useEffect(() => {
     if (!localStream || !user || !meetingId) return;
 
-    const peerConnection = new RTCPeerConnection(servers);
-    setPc(peerConnection);
+    const setupConnection = async () => {
+      // Recreate connection if it's not present or closed
+      if (!pc.current || pc.current.signalingState === "closed") {
+        pc.current = new RTCPeerConnection(servers);
 
-    // Add local tracks to the peer connection
-    localStream.getTracks().forEach((track) => {
-      peerConnection.addTrack(track, localStream);
-    });
+        // Push tracks from local stream to peer connection
+        localStream.getTracks().forEach((track) => {
+          pc.current!.addTrack(track, localStream);
+        });
 
-    // Setup remote stream
-    const remoteS = new MediaStream();
-    if (remoteVideoRef.current) {
-        remoteVideoRef.current.srcObject = remoteS;
-    }
-    peerConnection.ontrack = (event) => {
-      event.streams[0].getTracks().forEach((track) => {
-        remoteS.addTrack(track);
-      });
-    };
-    setRemoteStream(remoteS);
-
-    const callDocRef = doc(db, 'calls', meetingId);
-    const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
-    const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
-
-    peerConnection.onicecandidate = (event) => {
-        if (event.candidate) {
-            // This logic needs to know if it's the offerer or answerer
-            getDoc(callDocRef).then(docSnap => {
-                if (docSnap.exists() && docSnap.data().answer) {
-                    addDoc(answerCandidatesRef, event.candidate.toJSON());
-                } else {
-                    addDoc(offerCandidatesRef, event.candidate.toJSON());
-                }
-            });
+        // Setup remote stream
+        const remoteS = new MediaStream();
+        if (remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = remoteS;
         }
-    };
+        pc.current.ontrack = (event) => {
+          event.streams[0].getTracks().forEach((track) => {
+            remoteS.addTrack(track);
+          });
+        };
+        setRemoteStream(remoteS);
+      }
 
-    const startCall = async () => {
-        const docSnap = await getDoc(callDocRef);
+      const peerConnection = pc.current;
+      const callDocRef = doc(db, 'calls', meetingId);
+      const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
+      const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
 
-        if (!docSnap.exists()) {
-            // This user is the caller, create offer
+      peerConnection.onicecandidate = (event) => {
+        if (event.candidate) {
+          getDoc(callDocRef).then(docSnap => {
+              if (docSnap.exists() && docSnap.data().answer) {
+                  addDoc(answerCandidatesRef, event.candidate.toJSON());
+              } else {
+                  addDoc(offerCandidatesRef, event.candidate.toJSON());
+              }
+          });
+        }
+      };
+
+      // Start the signaling process
+      const docSnap = await getDoc(callDocRef);
+
+      if (!docSnap.exists()) {
+        // This user is the caller, create offer
+        console.log("Creating offer...");
+        try {
             const offerDescription = await peerConnection.createOffer();
             await peerConnection.setLocalDescription(offerDescription);
             const offer = { sdp: offerDescription.sdp, type: offerDescription.type };
             await setDoc(callDocRef, { offer });
-
-            // Listen for the answer
-            onSnapshot(callDocRef, (snapshot) => {
-                const data = snapshot.data();
-                if (!peerConnection.currentRemoteDescription && data?.answer) {
-                    const answerDescription = new RTCSessionDescription(data.answer);
-                    peerConnection.setRemoteDescription(answerDescription);
-                }
-            });
-
-            // Listen for ICE candidates from answerer
-            onSnapshot(answerCandidatesRef, (snapshot) => {
-                snapshot.docChanges().forEach((change) => {
-                    if (change.type === 'added') {
-                        const candidate = new RTCIceCandidate(change.doc.data());
-                        peerConnection.addIceCandidate(candidate);
-                    }
-                });
-            });
-
-        } else {
-            // This user is the answerer
+        } catch (err) {
+            console.error("Error creating offer:", err);
+            return; // Exit if offer creation fails
+        }
+      } else {
+        // This user is the answerer
+        console.log("Creating answer...");
+        try {
             const offerDescription = docSnap.data().offer;
             await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
 
@@ -144,32 +138,62 @@ export default function VideoPage() {
 
             const answer = { type: answerDescription.type, sdp: answerDescription.sdp };
             await updateDoc(callDocRef, { answer });
-            
-            // Listen for ICE candidates from offerer
-            onSnapshot(offerCandidatesRef, (snapshot) => {
-                snapshot.docChanges().forEach((change) => {
-                    if (change.type === 'added') {
-                         const candidate = new RTCIceCandidate(change.doc.data());
-                         peerConnection.addIceCandidate(candidate);
-                    }
-                });
-            });
+        } catch(err) {
+            console.error("Error creating answer:", err);
+            return;
+        }
+      }
+    };
+    
+    setupConnection();
+
+    // Setup Firestore listeners
+    const callDocRef = doc(db, 'calls', meetingId);
+    const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
+    const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
+
+    const unsubAnswer = onSnapshot(callDocRef, (snapshot) => {
+        const data = snapshot.data();
+        if (pc.current && !pc.current.currentRemoteDescription && data?.answer) {
+            console.log("Setting remote description (answer)...");
+            const answerDescription = new RTCSessionDescription(data.answer);
+            pc.current.setRemoteDescription(answerDescription);
+        }
+    });
+
+    const unsubOfferCandidates = onSnapshot(offerCandidatesRef, (snapshot) => {
+      snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added' && pc.current && pc.current.signalingState !== 'closed') {
+              pc.current.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+          }
+      });
+    });
+
+    const unsubAnswerCandidates = onSnapshot(answerCandidatesRef, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+            if (change.type === 'added' && pc.current && pc.current.signalingState !== 'closed') {
+                pc.current.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+            }
+        });
+    });
+
+    // Cleanup function
+    return () => {
+        console.log("Cleaning up video call effect.");
+        unsubAnswer();
+        unsubOfferCandidates();
+        unsubAnswerCandidates();
+        if (pc.current) {
+            pc.current.close();
         }
     };
 
-    startCall();
-
-    return () => {
-        peerConnection.close();
-        // Here you might want to add cleanup for firestore listeners if they were stored in state/refs
-    };
-
-  }, [localStream, meetingId, user]);
+  }, [localStream, meetingId, user, toast]);
 
 
   const handleHangUp = async () => {
-    if (pc) {
-      pc.close();
+    if (pc.current) {
+      pc.current.close();
     }
     if (localStream) {
         localStream.getTracks().forEach(track => track.stop());
@@ -239,7 +263,7 @@ export default function VideoPage() {
        <div className="relative flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="relative w-full h-full">
             <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover rounded-lg bg-gray-900" />
-            {!remoteStream?.active && (
+            {(!remoteStream || remoteStream.getTracks().length === 0) && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-900 rounded-lg">
                     <div className="text-center">
                         <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
