@@ -379,7 +379,7 @@
   "live_location_label": { "en": "Live Location", "hi": "लाइव लोकेशन", "pa": "ਲਾਈਵ ਟਿਕਾਣਾ" },
   "get_live_location_button": { "en": "Get Live Location", "hi": "लाइव लोकेशन प्राप्त करें", "pa": "ਲਾਈਵ ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕਰੋ" },
   "fetching_location_button": { "en": "Fetching Location...", "hi": "लोकेशन प्राप्त हो रहा है...", "pa": "ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ..." },
-  "additional_details_label": { "en": "Additional Details (Optional)", "hi": "अतिरिक्त विवरण (वैकल्पिक)", "pa": "ਵਧੀਕ ਵੇਰਵੇ (ਵਿਕਲਪਿਕ)" },
+  "additional_details_label": { "en": "Other Emergencies", "hi": "अन्य आपात स्थितियाँ", "pa": "ਹੋਰ ਐਮਰਜੈਂਸੀਆਂ" },
   "additional_details_placeholder": { "en": "e.g., 'Patient is unconscious', 'Trapped in vehicle'", "hi": "जैसे, 'रोगी बेहोश है', 'वाहन में फंसा हुआ है'", "pa": "ਉਦਾਹਰਨ ਲਈ, 'ਮਰੀਜ਼ ਬੇਹੋਸ਼ ਹੈ', 'ਗੱਡੀ ਵਿੱਚ ਫਸਿਆ ਹੋਇਆ ਹੈ'" },
   "call_for_help_button": { "en": "Call for Help", "hi": "मदद के लिए बुलाओ", "pa": "ਮਦਦ ਲਈ ਕਾਲ ਕਰੋ" },
   "alerting_button": { "en": "Alerting...", "hi": "सचेत किया जा रहा है...", "pa": "ਸੁਚੇਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ..." },

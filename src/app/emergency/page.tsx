@@ -148,6 +148,17 @@ export default function EmergencyPage() {
                     })}
                 </div>
             </div>
+
+            <div className="space-y-2">
+                <Label htmlFor="details" className="text-lg font-semibold">{t('additional_details_label')}</Label>
+                <Textarea 
+                    id="details" 
+                    placeholder={t('additional_details_placeholder')} 
+                    value={details}
+                    onChange={(e) => setDetails(e.target.value)}
+                    className="text-lg p-4"
+                />
+            </div>
             
             <div className="space-y-2">
                 <Label className="text-lg font-semibold">{t('live_location_label')}</Label>
@@ -169,17 +180,6 @@ export default function EmergencyPage() {
                         Lat: {location.latitude.toFixed(5)}, Lon: {location.longitude.toFixed(5)}
                     </p>
                 )}
-            </div>
-
-            <div className="space-y-2">
-                <Label htmlFor="details" className="text-lg font-semibold">{t('additional_details_label')}</Label>
-                <Textarea 
-                    id="details" 
-                    placeholder={t('additional_details_placeholder')} 
-                    value={details}
-                    onChange={(e) => setDetails(e.target.value)}
-                    className="text-lg p-4"
-                />
             </div>
             
             <Button 
