@@ -16,7 +16,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { PhoneCall, Siren, MapPin, Loader2, HeartPulse, Wind, Bandage, BrainCircuit, Unplug, Baby, Drama, Leaf } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { sendSms } from "@/ai/flows/send-sms-flow";
+import { sendEmergencyCall } from "@/ai/flows/send-sms-flow";
 
 const emergencyTypes = [
     { name: "cardiac", icon: HeartPulse },
@@ -67,7 +67,7 @@ export default function EmergencyPage() {
         };
         
         try {
-          const result = await sendSms({
+          const result = await sendEmergencyCall({
             latitude: location.latitude,
             longitude: location.longitude,
             type: emergencyType,
@@ -77,7 +77,7 @@ export default function EmergencyPage() {
           if (result.success) {
             toast({
               title: "Help Request Sent",
-              description: `Location: Lat ${location.latitude.toFixed(5)}, Lon ${location.longitude.toFixed(5)}`,
+              description: `An emergency call is being placed. Location: Lat ${location.latitude.toFixed(5)}, Lon ${location.longitude.toFixed(5)}`,
             });
           } else {
             throw new Error(result.error || 'Failed to send SMS.');

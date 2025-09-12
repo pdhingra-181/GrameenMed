@@ -1,42 +1,42 @@
 
 'use server';
 /**
- * @fileOverview A flow for sending an SMS message using Twilio.
+ * @fileOverview A flow for making an emergency voice call using Twilio.
  * 
- * - sendSms - A function that sends an SMS with emergency details.
- * - SendSmsInput - The input type for the sendSms function.
- * - SendSmsOutput - The return type for the sendSms function.
+ * - sendEmergencyCall - A function that initiates a voice call with emergency details.
+ * - SendEmergencyCallInput - The input type for the sendEmergencyCall function.
+ * - SendEmergencyCallOutput - The return type for the sendEmergencyCall function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { Twilio } from 'twilio';
 
-const SendSmsInputSchema = z.object({
+const SendEmergencyCallInputSchema = z.object({
   latitude: z.number().describe('The latitude of the emergency location.'),
   longitude: z.number().describe('The longitude of the emergency location.'),
   type: z.string().describe('The type of emergency.'),
   details: z.string().optional().describe('Additional details about the emergency.'),
 });
-export type SendSmsInput = z.infer<typeof SendSmsInputSchema>;
+export type SendEmergencyCallInput = z.infer<typeof SendEmergencyCallInputSchema>;
 
-const SendSmsOutputSchema = z.object({
+const SendEmergencyCallOutputSchema = z.object({
   success: z.boolean(),
-  messageSid: z.string().optional(),
+  callSid: z.string().optional(),
   error: z.string().optional(),
 });
-export type SendSmsOutput = z.infer<typeof SendSmsOutputSchema>;
+export type SendEmergencyCallOutput = z.infer<typeof SendEmergencyCallOutputSchema>;
 
 // Exported wrapper function to be called from the frontend
-export async function sendSms(input: SendSmsInput): Promise<SendSmsOutput> {
-  return sendSmsFlow(input);
+export async function sendEmergencyCall(input: SendEmergencyCallInput): Promise<SendEmergencyCallOutput> {
+  return sendEmergencyCallFlow(input);
 }
 
-const sendSmsFlow = ai.defineFlow(
+const sendEmergencyCallFlow = ai.defineFlow(
   {
-    name: 'sendSmsFlow',
-    inputSchema: SendSmsInputSchema,
-    outputSchema: SendSmsOutputSchema,
+    name: 'sendEmergencyCallFlow',
+    inputSchema: SendEmergencyCallInputSchema,
+    outputSchema: SendEmergencyCallOutputSchema,
   },
   async (input) => {
     const { latitude, longitude, type, details } = input;
@@ -55,21 +55,24 @@ const sendSmsFlow = ai.defineFlow(
 
     const client = new Twilio(accountSid, authToken);
 
-    let messageBody = `🚨 Emergency at ${latitude}, ${longitude} - ${type}`;
+    let messageToSay = `Emergency alert. Type of emergency is ${type}. Location is latitude ${latitude.toFixed(5)}, longitude ${longitude.toFixed(5)}.`;
     if (details) {
-        messageBody += `\nDetails: ${details}`;
+        messageToSay += ` Additional details provided: ${details}`;
     }
+    messageToSay += " Repeating. " + messageToSay;
+
+    const twiml = `<Response><Say>${messageToSay}</Say></Response>`;
 
     try {
-      const message = await client.messages.create({
-        body: messageBody,
-        from: fromNumber,
+      const call = await client.calls.create({
+        twiml: twiml,
         to: toNumber,
+        from: fromNumber,
       });
-      console.log('SMS sent successfully. SID:', message.sid);
-      return { success: true, messageSid: message.sid };
+      console.log('Call initiated successfully. SID:', call.sid);
+      return { success: true, callSid: call.sid };
     } catch (error: any) {
-      console.error('Failed to send SMS:', error);
+      console.error('Failed to initiate call:', error);
       return { success: false, error: error.message };
     }
   }
