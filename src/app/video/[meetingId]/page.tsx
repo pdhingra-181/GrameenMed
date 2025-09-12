@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where, Unsubscribe } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs, Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Loader2 } from 'lucide-react';
@@ -44,10 +44,12 @@ export default function VideoPage() {
     if (!user || !meetingId || typeof window === 'undefined') return;
 
     let unsubscribes: Unsubscribe[] = [];
+    let peerConnection: RTCPeerConnection;
+    let localStream: MediaStream;
 
     const startCallLogic = async () => {
         try {
-            const localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
             localStreamRef.current = localStream;
             if (localVideoRef.current) {
                 localVideoRef.current.srcObject = localStream;
@@ -62,18 +64,16 @@ export default function VideoPage() {
                 description: "Please enable permissions to join the call."
             });
             setIsConnecting(false);
-            return; // Stop execution
+            return;
         }
 
-        pc.current = new RTCPeerConnection(servers);
-        const peerConnection = pc.current;
+        peerConnection = new RTCPeerConnection(servers);
+        pc.current = peerConnection;
 
-        // Push tracks from local stream to peer connection
-        localStreamRef.current.getTracks().forEach(track => {
-            peerConnection.addTrack(track, localStreamRef.current!);
+        localStream.getTracks().forEach(track => {
+            peerConnection.addTrack(track, localStream);
         });
 
-        // Setup remote stream
         const remoteStream = new MediaStream();
         if (remoteVideoRef.current) {
             remoteVideoRef.current.srcObject = remoteStream;
@@ -84,11 +84,10 @@ export default function VideoPage() {
             event.streams[0].getTracks().forEach(track => {
                 remoteStream.addTrack(track);
             });
-            setIsConnecting(false); // We have a remote track, so connection is establishing
         };
         
         peerConnection.onconnectionstatechange = () => {
-             if (peerConnection.connectionState === 'connected') {
+            if (peerConnection.connectionState === 'connected') {
               setIsConnecting(false);
             }
             if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed' || peerConnection.connectionState === 'closed') {
@@ -112,17 +111,14 @@ export default function VideoPage() {
             }
         };
         
-        // --- Signaling ---
         const callDocSnap = await getDoc(callDocRef);
 
         if (!callDocSnap.exists()) {
-            // 1. Caller creates offer
             const offerDescription = await peerConnection.createOffer();
             await peerConnection.setLocalDescription(offerDescription);
             const offer = { sdp: offerDescription.sdp, type: offerDescription.type };
             await setDoc(callDocRef, { offer });
 
-            // Listen for answer
             const unsubAnswer = onSnapshot(callDocRef, (snapshot) => {
                 const data = snapshot.data();
                 if (!peerConnection.currentRemoteDescription && data?.answer) {
@@ -132,7 +128,6 @@ export default function VideoPage() {
             });
             unsubscribes.push(unsubAnswer);
 
-            // Listen for ICE candidates from answerer
             const unsubAnswerCandidates = onSnapshot(answerCandidatesRef, (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
                     if (change.type === 'added') {
@@ -144,7 +139,6 @@ export default function VideoPage() {
             unsubscribes.push(unsubAnswerCandidates);
 
         } else {
-            // 2. Answerer joins
             const offerDescription = callDocSnap.data().offer;
             await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
 
@@ -154,7 +148,6 @@ export default function VideoPage() {
             const answer = { type: answerDescription.type, sdp: answerDescription.sdp };
             await updateDoc(callDocRef, { answer });
             
-            // Listen for ICE candidates from caller
             const unsubOfferCandidates = onSnapshot(offerCandidatesRef, (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
                     if (change.type === 'added') {
@@ -262,10 +255,10 @@ export default function VideoPage() {
   return (
     <div className="flex flex-col h-screen bg-black text-white p-4">
        <div className="relative flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="relative w-full h-full">
-            <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover rounded-lg bg-gray-900" />
+        <div className="relative w-full h-full bg-gray-900 rounded-lg overflow-hidden">
+            <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
             {isConnecting && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80 rounded-lg">
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80">
                     <div className="text-center">
                         <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
                         <p>Waiting for the other person to join...</p>
@@ -273,9 +266,9 @@ export default function VideoPage() {
                 </div>
             )}
         </div>
-        <div className="relative w-full h-full hidden md:block">
-             <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover rounded-lg bg-gray-800" />
-             {isCameraOff && <div className="absolute inset-0 flex items-center justify-center bg-gray-800 rounded-lg"><VideoOff className="h-12 w-12 text-white" /></div>}
+        <div className="relative w-full h-full hidden md:block bg-gray-800 rounded-lg overflow-hidden">
+             <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+             {isCameraOff && <div className="absolute inset-0 flex items-center justify-center bg-gray-800"><VideoOff className="h-12 w-12 text-white" /></div>}
         </div>
         {/* Mobile picture-in-picture */}
         <div className="absolute bottom-20 right-6 w-32 h-48 md:hidden border-2 border-gray-700 rounded-lg overflow-hidden">
