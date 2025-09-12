@@ -10,14 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/hooks/use-language";
@@ -50,8 +42,6 @@ export default function EmergencyPage() {
   const [emergencyType, setEmergencyType] = useState("");
   const [details, setDetails] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isHelpRequestSent, setIsHelpRequestSent] = useState(false);
-  const [sentLocation, setSentLocation] = useState<Location>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,9 +74,13 @@ export default function EmergencyPage() {
         // This is a placeholder. In a real app, this would trigger
         // a backend process to alert doctors, call a number, etc.
         setTimeout(() => {
-            setSentLocation(location);
-            setIsHelpRequestSent(true);
+            toast({
+              title: "Help Request Sent",
+              description: `Location: Lat ${location.latitude.toFixed(5)}, Lon ${location.longitude.toFixed(5)}`,
+            });
             setIsSubmitting(false);
+            setEmergencyType("");
+            setDetails("");
         }, 1500);
 
       },
@@ -101,113 +95,81 @@ export default function EmergencyPage() {
     );
   };
 
-  const closeDialog = () => {
-    setIsHelpRequestSent(false);
-    setSentLocation(null);
-    setEmergencyType("");
-    setDetails("");
-  }
-
   return (
-    <>
-      <div className="flex justify-center items-center min-h-[calc(100vh-120px)] bg-red-50 dark:bg-red-900/20 p-4 sm:p-6 md:p-8">
-        <Card className="w-full max-w-2xl border-2 border-destructive bg-destructive/10">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <Siren className="h-16 w-16 text-destructive" />
+    <div className="flex justify-center items-center min-h-[calc(100vh-120px)] bg-red-50 dark:bg-red-900/20 p-4 sm:p-6 md:p-8">
+      <Card className="w-full max-w-2xl border-2 border-destructive bg-destructive/10">
+        <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <Siren className="h-16 w-16 text-destructive" />
+          </div>
+          <CardTitle className="text-4xl font-bold text-destructive">
+            {t('emergency_nav')}
+          </CardTitle>
+          <CardDescription className="text-lg text-destructive/90 mt-2">
+            {t('emergency_page_warning')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="emergency-type" className="text-lg font-semibold text-center block">{t('emergency_type_label')}</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                    {emergencyTypes.map((type) => {
+                        const Icon = type.icon;
+                        const isSelected = emergencyType === type.name;
+                        return (
+                        <button
+                            type="button"
+                            key={type.name}
+                            onClick={() => setEmergencyType(type.name)}
+                            className={cn(
+                                "flex flex-col items-center justify-center gap-2 p-4 rounded-lg border-2 transition-all",
+                                isSelected
+                                    ? "bg-destructive/20 border-destructive"
+                                    : "bg-background/50 hover:bg-destructive/10 border-transparent"
+                            )}
+                        >
+                            <Icon className={cn("h-8 w-8", isSelected ? "text-destructive" : "text-muted-foreground")} />
+                            <span className={cn("text-sm font-medium", isSelected ? "text-destructive" : "text-foreground")}>{t(`emergency_types_${type.name}`)}</span>
+                        </button>
+                        );
+                    })}
+                </div>
             </div>
-            <CardTitle className="text-4xl font-bold text-destructive">
-              {t('emergency_nav')}
-            </CardTitle>
-            <CardDescription className="text-lg text-destructive/90 mt-2">
-              {t('emergency_page_warning')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="emergency-type" className="text-lg font-semibold text-center block">{t('emergency_type_label')}</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                      {emergencyTypes.map((type) => {
-                          const Icon = type.icon;
-                          const isSelected = emergencyType === type.name;
-                          return (
-                          <button
-                              type="button"
-                              key={type.name}
-                              onClick={() => setEmergencyType(type.name)}
-                              className={cn(
-                                  "flex flex-col items-center justify-center gap-2 p-4 rounded-lg border-2 transition-all",
-                                  isSelected
-                                      ? "bg-destructive/20 border-destructive"
-                                      : "bg-background/50 hover:bg-destructive/10 border-transparent"
-                              )}
-                          >
-                              <Icon className={cn("h-8 w-8", isSelected ? "text-destructive" : "text-muted-foreground")} />
-                              <span className={cn("text-sm font-medium", isSelected ? "text-destructive" : "text-foreground")}>{t(`emergency_types_${type.name}`)}</span>
-                          </button>
-                          );
-                      })}
-                  </div>
-              </div>
 
-              <div className="space-y-2">
-                  <Label htmlFor="details" className="text-lg font-semibold">{t('additional_details_label')}</Label>
-                  <Textarea 
-                      id="details" 
-                      placeholder={t('additional_details_placeholder')} 
-                      value={details}
-                      onChange={(e) => setDetails(e.target.value)}
-                      className="text-lg p-4"
-                  />
-              </div>
-              
-              <Button 
-                type="submit"
-                size="lg" 
-                variant="destructive"
-                className="h-20 w-full text-2xl animate-pulse"
-                disabled={isSubmitting || !emergencyType}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-4 h-8 w-8 animate-spin" />
-                    {t('alerting_button')}
-                  </>
-                ) : (
-                  <>
-                    <PhoneCall className="mr-4 h-8 w-8" />
-                    {t('call_for_help_button')}
-                  </>
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-      
-      <Dialog open={isHelpRequestSent} onOpenChange={closeDialog}>
-        <DialogContent>
-            <DialogHeader>
-              <DialogTitle className="text-2xl text-center">Help Request Sent</DialogTitle>
-              <DialogDescription className="text-center">
-                Emergency services have been alerted. Help is on the way.
-              </DialogDescription>
-            </DialogHeader>
-            {sentLocation && (
-              <div className="py-4 text-center bg-muted/50 rounded-lg">
-                  <p className="font-semibold">Your Current Location:</p>
-                  <p>Latitude: {sentLocation.latitude.toFixed(5)}</p>
-                  <p>Longitude: {sentLocation.longitude.toFixed(5)}</p>
-              </div>
-            )}
-            <DialogFooter>
-                <Button onClick={closeDialog} className="w-full">Close</Button>
-            </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+            <div className="space-y-2">
+                <Label htmlFor="details" className="text-lg font-semibold">{t('additional_details_label')}</Label>
+                <Textarea 
+                    id="details" 
+                    placeholder={t('additional_details_placeholder')} 
+                    value={details}
+                    onChange={(e) => setDetails(e.target.value)}
+                    className="text-lg p-4"
+                />
+            </div>
+            
+            <Button 
+              type="submit"
+              size="lg" 
+              variant="destructive"
+              className="h-20 w-full text-2xl animate-pulse"
+              disabled={isSubmitting || !emergencyType}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-4 h-8 w-8 animate-spin" />
+                  {t('alerting_button')}
+                </>
+              ) : (
+                <>
+                  <PhoneCall className="mr-4 h-8 w-8" />
+                  {t('call_for_help_button')}
+                </>
+              )}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
-
-    
