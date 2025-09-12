@@ -1,18 +1,17 @@
 
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, use } from 'react';
 import {
   collection,
   doc,
   getDoc,
   onSnapshot,
   setDoc,
-  updateDoc,
   addDoc,
   deleteDoc,
   getDocs,
-  Unsubscribe,
+  updateDoc,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -30,15 +29,16 @@ const servers = {
   iceCandidatePoolSize: 10,
 };
 
-export default function VideoPage({ params }: { params: { meetingId: string } }) {
-  const meetingId = params.meetingId;
-  const [isMuted, setIsMuted] = useState(false);
-  const [isCameraOff, setIsCameraOff] = useState(false);
-  const [callEnded, setCallEnded] = useState(false);
-  const [hasPermissions, setHasPermissions] = useState(false);
-  const [loading, setLoading] = useState(true);
+export default function VideoPage({ params }: { params: Promise<{ meetingId: string }> }) {
+  const { meetingId } = use(params);
+  
+  const [isMuted, setIsMuted] = use.useState(false);
+  const [isCameraOff, setIsCameraOff] = use.useState(false);
+  const [callEnded, setCallEnded] = use.useState(false);
+  const [hasPermissions, setHasPermissions] = use.useState(false);
+  const [loading, setLoading] = use.useState(true);
 
-  const pcRef = useRef<RTCPeerConnection | null>(null);
+  const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
   const remoteStreamRef = useRef<MediaStream | null>(null);
 
@@ -46,17 +46,11 @@ export default function VideoPage({ params }: { params: { meetingId: string } })
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    // This variable will be used to prevent cleanup race conditions.
-    let isMounted = true;
-    const unsubscribes: Unsubscribe[] = [];
+    let unsubscribes: (() => void)[] = [];
 
-    const startMedia = async () => {
+    const setup = async () => {
       try {
-        // Get user media first.
-        localStreamRef.current = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: true,
-        });
+        localStreamRef.current = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = localStreamRef.current;
         }
@@ -64,188 +58,141 @@ export default function VideoPage({ params }: { params: { meetingId: string } })
       } catch (err) {
         console.error("Error accessing media devices.", err);
         setHasPermissions(false);
-      } finally {
         setLoading(false);
+        return; // Stop if we don't have permissions
       }
-    };
+      
+      setLoading(false);
 
-    const setupConnection = async () => {
-      if (!hasPermissions || !isMounted) return;
+      peerConnectionRef.current = new RTCPeerConnection(servers);
+      const pc = peerConnectionRef.current;
 
-      // Ensure we have a peer connection, create if it doesn't exist or is closed.
-      if (!pcRef.current || pcRef.current.signalingState === 'closed') {
-        pcRef.current = new RTCPeerConnection(servers);
-      }
-      const pc = pcRef.current;
-
-
-      // Push tracks from local stream to peer connection
-      localStreamRef.current?.getTracks().forEach((track) => {
-        if (!pc.getSenders().find(s => s.track === track)) {
-             pc.addTrack(track, localStreamRef.current!);
-        }
+      // Add local tracks to the connection
+      localStreamRef.current.getTracks().forEach(track => {
+        pc.addTrack(track, localStreamRef.current!);
       });
 
-      // Set up remote stream
-      if (!remoteStreamRef.current) {
-        remoteStreamRef.current = new MediaStream();
-        if (remoteVideoRef.current) {
-          remoteVideoRef.current.srcObject = remoteStreamRef.current;
-        }
-      }
-      
+      // Setup remote stream
+      remoteStreamRef.current = new MediaStream();
       pc.ontrack = (event) => {
-        event.streams[0].getTracks().forEach((track) => {
-          remoteStreamRef.current?.addTrack(track);
+        event.streams[0].getTracks().forEach(track => {
+          remoteStreamRef.current!.addTrack(track);
         });
+        if (remoteVideoRef.current) {
+            remoteVideoRef.current.srcObject = remoteStreamRef.current;
+        }
       };
-      
+
       const callDocRef = doc(db, 'calls', meetingId);
       const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
       const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
 
-      pc.onicecandidate = (event) => {
+      pc.onicecandidate = async (event) => {
         if (event.candidate) {
-            getDoc(callDocRef).then(docSnap => {
-                if (docSnap.exists() && docSnap.data().answer) {
-                     addDoc(answerCandidatesRef, event.candidate.toJSON());
-                } else {
-                     addDoc(offerCandidatesRef, event.candidate.toJSON());
-                }
-            })
+          const docSnap = await getDoc(callDocRef);
+          if (docSnap.exists() && docSnap.data().answer) {
+             addDoc(answerCandidatesRef, event.candidate.toJSON());
+          } else {
+             addDoc(offerCandidatesRef, event.candidate.toJSON());
+          }
         }
+      };
+      
+      pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'disconnected' || pc.connectionState === 'closed' || pc.connectionState === 'failed') {
+              handleHangUpClick();
+          }
       };
 
       const docSnap = await getDoc(callDocRef);
 
-      if (!docSnap.exists()) { // Caller logic
+      if (!docSnap.exists()) {
+        // Caller creates offer
         const offerDescription = await pc.createOffer();
         await pc.setLocalDescription(offerDescription);
         await setDoc(callDocRef, { offer: { sdp: offerDescription.sdp, type: offerDescription.type } });
-        
-        // Listen for answer
-        unsubscribes.push(onSnapshot(callDocRef, (snapshot) => {
-            const data = snapshot.data();
-            if (isMounted && pc.signalingState !== 'closed' && !pc.currentRemoteDescription && data?.answer) {
-                const answerDescription = new RTCSessionDescription(data.answer);
-                pc.setRemoteDescription(answerDescription);
+
+        const unsub = onSnapshot(callDocRef, (snapshot) => {
+          const data = snapshot.data();
+          if (!pc.currentRemoteDescription && data?.answer) {
+            const answerDescription = new RTCSessionDescription(data.answer);
+            pc.setRemoteDescription(answerDescription);
+          }
+        });
+        unsubscribes.push(unsub);
+
+        const unsubCandidates = onSnapshot(answerCandidatesRef, (snapshot) => {
+          snapshot.docChanges().forEach((change) => {
+            if (change.type === 'added') {
+              pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
             }
-        }));
+          });
+        });
+        unsubscribes.push(unsubCandidates);
 
-        // Listen for ICE from answerer
-        unsubscribes.push(onSnapshot(answerCandidatesRef, (snapshot) => {
-            snapshot.docChanges().forEach((change) => {
-                if (isMounted && change.type === 'added') {
-                    pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
-                }
-            });
-        }));
-
-      } else { // Callee logic
-        const offer = docSnap.data().offer;
-        await pc.setRemoteDescription(new RTCSessionDescription(offer));
-        
+      } else {
+        // Callee creates answer
+        await pc.setRemoteDescription(new RTCSessionDescription(docSnap.data().offer));
         const answerDescription = await pc.createAnswer();
         await pc.setLocalDescription(answerDescription);
         await updateDoc(callDocRef, { answer: { sdp: answerDescription.sdp, type: answerDescription.type } });
 
-        // Listen for ICE from offerer
-        unsubscribes.push(onSnapshot(offerCandidatesRef, (snapshot) => {
-            snapshot.docChanges().forEach((change) => {
-                if (isMounted && change.type === 'added') {
-                    pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
-                }
-            });
-        }));
-      }
-    };
-    
-    // Start media, then setup the connection.
-    startMedia();
-    
-    if (hasPermissions) {
-        setupConnection();
-    }
-
-
-    const cleanup = async () => {
-      isMounted = false;
-
-      // Unsubscribe from all listeners
-      unsubscribes.forEach(unsub => unsub());
-
-      // Stop media tracks
-      localStreamRef.current?.getTracks().forEach(track => track.stop());
-
-      // Close peer connection
-      if (pcRef.current) {
-        pcRef.current.close();
-        pcRef.current = null;
-      }
-      
-      // Reset video elements
-      if (localVideoRef.current) localVideoRef.current.srcObject = null;
-      if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
-      
-      // Clean up Firestore
-      if (meetingId) {
-        try {
-            const callDocRef = doc(db, 'calls', meetingId);
-            const offerCandidatesSnapshot = await getDocs(collection(callDocRef, 'offerCandidates'));
-            offerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
-            
-            const answerCandidatesSnapshot = await getDocs(collection(callDocRef, 'answerCandidates'));
-            answerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
-            
-            await deleteDoc(callDocRef);
-        } catch (error) {
-            console.error("Error cleaning up Firestore:", error);
-        }
-      }
-    };
-    
-    const handleHangUp = () => {
-        if (!callEnded) {
-            setCallEnded(true);
-            cleanup();
-        }
-    }
-
-    if (pcRef.current) {
-        pcRef.current.onconnectionstatechange = () => {
-            if (pcRef.current?.connectionState === 'disconnected' || pcRef.current?.connectionState === 'closed' || pcRef.current?.connectionState === 'failed') {
-                handleHangUp();
+        const unsubCandidates = onSnapshot(offerCandidatesRef, (snapshot) => {
+          snapshot.docChanges().forEach((change) => {
+            if (change.type === 'added') {
+               pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
             }
-        };
-    }
-    
-    // Return the master cleanup function.
-    return () => {
-      cleanup();
+          });
+        });
+        unsubscribes.push(unsubCandidates);
+      }
     };
+    
+    setup();
 
-  }, [meetingId, hasPermissions]); // Re-run effect if permissions are granted.
+    return () => {
+      unsubscribes.forEach(unsub => unsub());
+      if (peerConnectionRef.current) {
+        peerConnectionRef.current.close();
+      }
+      localStreamRef.current?.getTracks().forEach(track => track.stop());
+      
+      // Do not delete the call document here on unmount to allow reconnection
+    };
+  }, [meetingId]);
 
   const toggleMute = () => {
     if (localStreamRef.current) {
       localStreamRef.current.getAudioTracks().forEach(track => track.enabled = !track.enabled);
-      setIsMuted(!isMuted);
+      setIsMuted(prev => !prev);
     }
   };
 
   const toggleCamera = () => {
     if (localStreamRef.current) {
       localStreamRef.current.getVideoTracks().forEach(track => track.enabled = !track.enabled);
-      setIsCameraOff(!isCameraOff);
+      setIsCameraOff(prev => !prev);
     }
   };
   
-  const handleHangUpClick = () => {
-    if (pcRef.current) {
-        pcRef.current.close();
-    }
-  };
+  const handleHangUpClick = async () => {
+    if (callEnded) return;
+    setCallEnded(true);
 
+    if (peerConnectionRef.current) {
+        peerConnectionRef.current.close();
+    }
+    
+    // Clean up Firestore
+    const callDocRef = doc(db, 'calls', meetingId);
+    const offerCandidatesSnapshot = await getDocs(collection(callDocRef, 'offerCandidates'));
+    offerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
+    
+    const answerCandidatesSnapshot = await getDocs(collection(callDocRef, 'answerCandidates'));
+    answerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
+    
+    await deleteDoc(callDocRef);
+  };
 
   if (loading) {
     return <div className="flex flex-col gap-4 justify-center items-center h-screen"><Loader2 className="h-12 w-12 animate-spin" /><p>Initializing call...</p></div>;
@@ -280,7 +227,7 @@ export default function VideoPage({ params }: { params: { meetingId: string } })
         {/* Remote Video */}
         <div className="relative w-full h-full bg-gray-900 rounded-lg overflow-hidden">
             <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
-             { pcRef.current?.getReceivers().length === 0 &&
+             { !(remoteStreamRef.current && remoteStreamRef.current.active) &&
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80">
                     <div className="text-center">
                         <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
@@ -317,5 +264,3 @@ export default function VideoPage({ params }: { params: { meetingId: string } })
     </div>
   );
 }
-
-    
