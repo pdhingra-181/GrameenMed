@@ -10,7 +10,7 @@ import { LanguageToggle } from '@/components/language-toggle';
 
 
 export const metadata: Metadata = {
-  title: 'TeleMed',
+  title: 'GrameenMed',
   description: 'Healthcare Reimagined',
   manifest: '/manifest.json',
 };
