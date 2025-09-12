@@ -5,6 +5,7 @@ import { admin } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 
 interface MedicineRequestData {
+  medicineName: string;
   patientName: string;
   patientEmail: string;
   description: string;
@@ -13,7 +14,7 @@ interface MedicineRequestData {
 }
 
 export async function createMedicineRequest(data: MedicineRequestData) {
-  const { patientName, patientEmail, description, fileUrl, uid } = data;
+  const { medicineName, patientName, patientEmail, description, fileUrl, uid } = data;
   try {
     if (!uid) {
       return { success: false, error: 'User is not authenticated.' };
@@ -23,6 +24,7 @@ export async function createMedicineRequest(data: MedicineRequestData) {
 
     const requestData = {
       userId: uid,
+      medicineName,
       patientName,
       patientEmail,
       description,

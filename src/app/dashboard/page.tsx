@@ -52,6 +52,7 @@ type Appointment = {
 
 type MedicineRequest = {
     id: string;
+    medicineName: string;
     patientName: string;
     patientEmail: string;
     description: string;
@@ -122,9 +123,8 @@ function MedicineRequests() {
         <Table>
             <TableHeader>
                 <TableRow>
+                    <TableHead>Medicine</TableHead>
                     <TableHead>Patient Name</TableHead>
-                    <TableHead>Patient Email</TableHead>
-                    <TableHead className="w-[30%]">Description</TableHead>
                     <TableHead>Submitted At</TableHead>
                     <TableHead>Attachment</TableHead>
                     <TableHead>Status</TableHead>
@@ -134,9 +134,8 @@ function MedicineRequests() {
             <TableBody>
                 {requests.map((request) => (
                     <TableRow key={request.id}>
+                        <TableCell className="font-medium">{request.medicineName}</TableCell>
                         <TableCell>{request.patientName}</TableCell>
-                        <TableCell>{request.patientEmail}</TableCell>
-                        <TableCell>{request.description}</TableCell>
                         <TableCell>{formatTimestamp(request.createdAt)}</TableCell>
                         <TableCell>
                             {request.fileUrl ? (
