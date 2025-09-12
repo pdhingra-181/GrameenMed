@@ -1,24 +1,31 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Allow authenticated users to create their own appointments
-    // Allow institution (any authenticated user for this app) to read and update appointments
+
     match /appointments/{appointmentId} {
-      allow read, update, delete: if request.auth != null;
+      // Allow authenticated users to create their own appointment.
       allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      
+      // Allow any authenticated user (e.g., institution/doctor on the dashboard) to read, update, and list all appointments.
+      allow read, update, list: if request.auth != null;
     }
 
-    // Allow authenticated users to create their own medicine requests
-    // Allow institution (any authenticated user for this app) to read and update medicine requests
     match /medicine_requests/{requestId} {
-      allow read, update, delete: if request.auth != null;
+      // Allow authenticated users to create their own medicine request.
       allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+
+      // Allow any authenticated user (e.g., institution/doctor on the dashboard) to read, update, and list all medicine requests.
+      allow read, update, list: if request.auth != null;
+    }
+    
+    // Rules for video calls, allows any authenticated user to manage call signaling.
+    match /calls/{callId} {
+        allow read, write, delete: if request.auth != null;
     }
 
-    // Allow authenticated users to manage video call signaling documents
-    match /calls/{callId}/{document=**} {
-      allow read, write, delete: if request.auth != null;
+    match /calls/{callId}/{candidatesCollection}/{candidateId} {
+        allow read, write, delete: if request.auth != null;
     }
   }
 }
