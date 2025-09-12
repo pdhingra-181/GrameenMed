@@ -21,13 +21,27 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/hooks/use-language";
-import { PhoneCall, Siren, MapPin, Loader2 } from "lucide-react";
+import { PhoneCall, Siren, MapPin, Loader2, HeartPulse, Wind, Bandage, BrainCircuit, Unplug, Baby, Drama, Leaf, CircleHelp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 type Location = {
   latitude: number;
   longitude: number;
 } | null;
+
+const emergencyTypes = [
+    { name: "Cardiac", icon: HeartPulse },
+    { name: "Respiratory", icon: Wind },
+    { name: "Trauma", icon: Bandage },
+    { name: "Neurological", icon: BrainCircuit },
+    { name: "Abdominal", icon: Unplug }, // Placeholder, consider a better icon
+    { name: "Obstetric", icon: Baby },
+    { name: "Psychiatric", icon: Drama },
+    { name: "Environmental", icon: Leaf },
+    { name: "Other", icon: CircleHelp },
+];
+
 
 export default function EmergencyPage() {
   const { t } = useLanguage();
@@ -110,18 +124,29 @@ export default function EmergencyPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             <div className="space-y-2">
-              <Label htmlFor="emergency-type" className="text-lg font-semibold">Type of Emergency</Label>
-              <Select onValueChange={setEmergencyType} value={emergencyType}>
-                <SelectTrigger id="emergency-type" className="w-full text-lg p-6">
-                  <SelectValue placeholder="Select emergency type..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="medical">Medical</SelectItem>
-                  <SelectItem value="accident">Accident</SelectItem>
-                  <SelectItem value="fire">Fire</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label htmlFor="emergency-type" className="text-lg font-semibold text-center block">Type of Emergency</Label>
+               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                    {emergencyTypes.map((type) => {
+                        const Icon = type.icon;
+                        const isSelected = emergencyType === type.name;
+                        return (
+                        <button
+                            type="button"
+                            key={type.name}
+                            onClick={() => setEmergencyType(type.name)}
+                            className={cn(
+                                "flex flex-col items-center justify-center gap-2 p-4 rounded-lg border-2 transition-all",
+                                isSelected
+                                    ? "bg-destructive/20 border-destructive"
+                                    : "bg-background/50 hover:bg-destructive/10 border-transparent"
+                            )}
+                        >
+                            <Icon className={cn("h-8 w-8", isSelected ? "text-destructive" : "text-muted-foreground")} />
+                            <span className={cn("text-sm font-medium", isSelected ? "text-destructive" : "text-foreground")}>{type.name}</span>
+                        </button>
+                        );
+                    })}
+                </div>
             </div>
             
             <div className="space-y-2">
