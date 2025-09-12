@@ -150,7 +150,7 @@ export default function PharmaciesPage() {
             <PharmacyList pharmacies={pharmacies} onSelectPharmacy={handleSelectPharmacy}/>
         </div>
         <div className="md:col-span-2 h-full rounded-lg overflow-hidden relative">
-            <APIProvider apiKey={apiKey}>
+            <APIProvider apiKey={apiKey} libraries={['places']}>
                 <Map
                     defaultCenter={{ lat: 20.5937, lng: 78.9629 }} // Default to center of India
                     defaultZoom={5}
