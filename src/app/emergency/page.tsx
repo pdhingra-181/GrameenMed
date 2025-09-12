@@ -10,15 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/hooks/use-language";
 import { PhoneCall, Siren, MapPin, Loader2, HeartPulse, Wind, Bandage, BrainCircuit, Unplug, Baby, Drama, Leaf } from "lucide-react";
@@ -48,36 +40,47 @@ export default function EmergencyPage() {
   const { toast } = useToast();
 
   const [emergencyType, setEmergencyType] = useState("");
-  const [location, setLocation] = useState<Location>(null);
   const [details, setDetails] = useState("");
-  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleGetLocation = () => {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!emergencyType) {
+        toast({ variant: 'destructive', title: t('toast_emergency_type_required')});
+        return;
+    }
+
+    setIsSubmitting(true);
+    
     if (!navigator.geolocation) {
       toast({
         variant: "destructive",
         title: t('toast_geolocation_not_supported_title'),
         description: t('toast_geolocation_not_supported_desc'),
       });
+      setIsSubmitting(false);
       return;
     }
 
-    setIsFetchingLocation(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setLocation({
+        const location = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
-        });
-        setIsFetchingLocation(false);
-        toast({
-          title: t('toast_location_acquired_title'),
-          description: t('toast_location_acquired_desc'),
-        });
+        };
+        
+        console.log({ emergencyType, location, details });
+        // This is a placeholder. In a real app, this would trigger
+        // a backend process to alert doctors, call a number, etc.
+        setTimeout(() => {
+            alert(t('alert_emergency_services_alerted'));
+            setIsSubmitting(false);
+        }, 1500);
+
       },
       (error) => {
-        setIsFetchingLocation(false);
+        setIsSubmitting(false);
         toast({
           variant: "destructive",
           title: t('toast_location_error_title'),
@@ -85,26 +88,6 @@ export default function EmergencyPage() {
         });
       }
     );
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emergencyType) {
-        toast({ variant: 'destructive', title: t('toast_emergency_type_required')});
-        return;
-    }
-    if (!location) {
-        toast({ variant: 'destructive', title: t('toast_location_required')});
-        return;
-    }
-    setIsSubmitting(true);
-    console.log({ emergencyType, location, details });
-    // This is a placeholder. In a real app, this would trigger
-    // a backend process to alert doctors, call a number, etc.
-    setTimeout(() => {
-        alert(t('alert_emergency_services_alerted'));
-        setIsSubmitting(false);
-    }, 1500);
   };
 
   return (
@@ -160,34 +143,12 @@ export default function EmergencyPage() {
                 />
             </div>
             
-            <div className="space-y-2">
-                <Label className="text-lg font-semibold">{t('live_location_label')}</Label>
-                <Button type="button" variant="outline" className="w-full text-lg p-6" onClick={handleGetLocation} disabled={isFetchingLocation}>
-                    {isFetchingLocation ? (
-                        <>
-                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                            {t('fetching_location_button')}
-                        </>
-                    ) : (
-                        <>
-                            <MapPin className="mr-2 h-5 w-5" />
-                            {t('get_live_location_button')}
-                        </>
-                    )}
-                </Button>
-                {location && (
-                    <p className="text-sm text-center text-muted-foreground pt-2">
-                        Lat: {location.latitude.toFixed(5)}, Lon: {location.longitude.toFixed(5)}
-                    </p>
-                )}
-            </div>
-            
             <Button 
               type="submit"
               size="lg" 
               variant="destructive"
               className="h-20 w-full text-2xl animate-pulse"
-              disabled={isSubmitting || !location || !emergencyType}
+              disabled={isSubmitting || !emergencyType}
             >
               {isSubmitting ? (
                 <>
