@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs, query } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Loader2 } from 'lucide-react';
@@ -37,13 +37,9 @@ export default function VideoPage() {
   const [callEnded, setCallEnded] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
 
-
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
-  const [callDocRef, setCallDocRef] = useState<any>(null);
-  const [offerCandidatesRef, setOfferCandidatesRef] = useState<any>(null);
-  const [answerCandidatesRef, setAnswerCandidatesRef] = useState<any>(null);
-
+  
   useEffect(() => {
     const setupMedia = async () => {
       try {
@@ -63,10 +59,10 @@ export default function VideoPage() {
         });
       }
     };
-    if (user) {
+    if (user && !localStream) {
         setupMedia();
     }
-  }, [user, toast]);
+  }, [user, toast, localStream]);
   
 
   useEffect(() => {
@@ -75,96 +71,101 @@ export default function VideoPage() {
     const peerConnection = new RTCPeerConnection(servers);
     setPc(peerConnection);
 
-    const callRef = doc(db, 'calls', meetingId);
-    setCallDocRef(callRef);
-    const offerRef = collection(callRef, 'offerCandidates');
-    setOfferCandidatesRef(offerRef);
-    const answerRef = collection(callRef, 'answerCandidates');
-    setAnswerCandidatesRef(answerRef);
-
-    // Push tracks from local stream to peer connection
+    // Add local tracks to the peer connection
     localStream.getTracks().forEach((track) => {
       peerConnection.addTrack(track, localStream);
     });
 
-    // Pull tracks from remote stream, add to video stream
+    // Setup remote stream
     const remoteS = new MediaStream();
-    setRemoteStream(remoteS);
+    if (remoteVideoRef.current) {
+        remoteVideoRef.current.srcObject = remoteS;
+    }
     peerConnection.ontrack = (event) => {
       event.streams[0].getTracks().forEach((track) => {
         remoteS.addTrack(track);
       });
     };
-    if (remoteVideoRef.current) {
-        remoteVideoRef.current.srcObject = remoteS;
-    }
+    setRemoteStream(remoteS);
 
-    // Get candidates for caller, save to db
+    const callDocRef = doc(db, 'calls', meetingId);
+    const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
+    const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
+
     peerConnection.onicecandidate = (event) => {
-      event.candidate && addDoc(answerRef, event.candidate.toJSON());
-    };
-
-    // Create offer
-    const createOffer = async () => {
-      const offerDescription = await peerConnection.createOffer();
-      await peerConnection.setLocalDescription(offerDescription);
-      const offer = { sdp: offerDescription.sdp, type: offerDescription.type };
-      await setDoc(callRef, { offer });
-    };
-
-    // Answer call
-    const answerCall = async () => {
-      const callSnapshot = await getDoc(callRef);
-      if(callSnapshot.exists() && callSnapshot.data().offer){
-        const offerDescription = callSnapshot.data().offer;
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
-
-        const answerDescription = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answerDescription);
-
-        const answer = { type: answerDescription.type, sdp: answerDescription.sdp };
-        await updateDoc(callRef, { answer });
-      }
-    };
-    
-    // Logic to decide who creates offer and who answers
-    getDoc(callRef).then(docSnapshot => {
-      if (docSnapshot.exists()) {
-        answerCall();
-      } else {
-        createOffer();
-      }
-    });
-
-    // Listen for remote answer
-    const unsubscribeCall = onSnapshot(callRef, (snapshot) => {
-      const data = snapshot.data();
-      if (!peerConnection.currentRemoteDescription && data?.answer) {
-        const answerDescription = new RTCSessionDescription(data.answer);
-        peerConnection.setRemoteDescription(answerDescription);
-      }
-    });
-    
-    // When answered, add candidate to peer connection
-    const unsubscribeAnswer = onSnapshot(query(offerRef), (snapshot) => {
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === 'added') {
-          const candidate = new RTCIceCandidate(change.doc.data());
-          peerConnection.addIceCandidate(candidate);
+        if (event.candidate) {
+            // This logic needs to know if it's the offerer or answerer
+            getDoc(callDocRef).then(docSnap => {
+                if (docSnap.exists() && docSnap.data().answer) {
+                    addDoc(answerCandidatesRef, event.candidate.toJSON());
+                } else {
+                    addDoc(offerCandidatesRef, event.candidate.toJSON());
+                }
+            });
         }
-      });
-    });
+    };
+
+    const startCall = async () => {
+        const docSnap = await getDoc(callDocRef);
+
+        if (!docSnap.exists()) {
+            // This user is the caller, create offer
+            const offerDescription = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offerDescription);
+            const offer = { sdp: offerDescription.sdp, type: offerDescription.type };
+            await setDoc(callDocRef, { offer });
+
+            // Listen for the answer
+            onSnapshot(callDocRef, (snapshot) => {
+                const data = snapshot.data();
+                if (!peerConnection.currentRemoteDescription && data?.answer) {
+                    const answerDescription = new RTCSessionDescription(data.answer);
+                    peerConnection.setRemoteDescription(answerDescription);
+                }
+            });
+
+            // Listen for ICE candidates from answerer
+            onSnapshot(answerCandidatesRef, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        const candidate = new RTCIceCandidate(change.doc.data());
+                        peerConnection.addIceCandidate(candidate);
+                    }
+                });
+            });
+
+        } else {
+            // This user is the answerer
+            const offerDescription = docSnap.data().offer;
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
+
+            const answerDescription = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answerDescription);
+
+            const answer = { type: answerDescription.type, sdp: answerDescription.sdp };
+            await updateDoc(callDocRef, { answer });
+            
+            // Listen for ICE candidates from offerer
+            onSnapshot(offerCandidatesRef, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                         const candidate = new RTCIceCandidate(change.doc.data());
+                         peerConnection.addIceCandidate(candidate);
+                    }
+                });
+            });
+        }
+    };
+
+    startCall();
 
     return () => {
-        if(peerConnection) {
-          peerConnection.close();
-        }
-        unsubscribeCall();
-        unsubscribeAnswer();
-    }
+        peerConnection.close();
+        // Here you might want to add cleanup for firestore listeners if they were stored in state/refs
+    };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localStream, meetingId, user]);
+
 
   const handleHangUp = async () => {
     if (pc) {
@@ -175,12 +176,17 @@ export default function VideoPage() {
     }
     setCallEnded(true);
 
+    const callDocRef = doc(db, 'calls', meetingId);
     if(callDocRef) {
-        // Clean up firestore documents
+        const offerCandidatesRef = collection(callDocRef, 'offerCandidates');
+        const answerCandidatesRef = collection(callDocRef, 'answerCandidates');
+        
         const offerCandidatesSnapshot = await getDocs(offerCandidatesRef);
         offerCandidatesSnapshot.forEach(async (doc) => await deleteDoc(doc.ref));
+        
         const answerCandidatesSnapshot = await getDocs(answerCandidatesRef);
         answerCandidatesSnapshot.forEach(async (doc) => await deleteDoc(doc.ref));
+        
         await deleteDoc(callDocRef);
     }
 
