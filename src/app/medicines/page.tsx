@@ -13,6 +13,7 @@ import { Search, Store, Stethoscope, Droplets, Heart, Activity, Bone, Shield, Sm
 import { getMedicines, Medicine } from "@/app/actions/getMedicines";
 import { MedicineRequestDialog } from "@/components/medicine-request-dialog";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 const quickLinks = [
     { name: "Pharmacy Near Me", icon: Store, href: "#" },
@@ -148,10 +149,12 @@ export default function MedicinePage() {
             {quickLinks.map((link) => {
                 const Icon = link.icon;
                 return (
-                    <Card key={link.name} className="flex flex-col items-center justify-center p-4 hover:shadow-lg transition-shadow cursor-pointer">
-                        <Icon className="h-8 w-8 text-primary mb-2" />
-                        <span className="text-center font-medium text-sm">{link.name}</span>
-                    </Card>
+                    <Link href={link.href} key={link.name}>
+                        <Card className="flex flex-col items-center justify-center p-4 hover:shadow-lg transition-shadow cursor-pointer h-full">
+                            <Icon className="h-8 w-8 text-primary mb-2" />
+                            <span className="text-center font-medium text-sm">{link.name}</span>
+                        </Card>
+                    </Link>
                 )
             })}
         </div>
