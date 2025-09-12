@@ -45,20 +45,6 @@ function ConsultancyButton() {
   );
 }
 
-function BookMedicineButton() {
-  const { t } = useLanguage();
-
-  return (
-    <Button size="lg" asChild variant="secondary">
-        <Link href="/medicines">
-            <Pill className="mr-2 h-5 w-5" />
-            {t('book_medicine_button')}
-        </Link>
-    </Button>
-  );
-}
-
-
 export default function Home() {
   const { t } = useLanguage();
   const [isAboutOpen, setIsAboutOpen] = useState(false);
@@ -142,7 +128,6 @@ export default function Home() {
         <div className="w-full max-w-2xl mx-auto mb-16 text-center">
            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
               <ConsultancyButton />
-              <BookMedicineButton />
            </div>
         </div>
 
