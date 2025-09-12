@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Heart, Calendar, Phone, LogOut, Briefcase, Video } from 'lucide-react';
+import { Heart, Calendar, Phone, LogOut, Briefcase, Video, TestTube } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -134,6 +134,10 @@ export function Header() {
           </Link>
           <Link href="/dashboard" className="hover:text-primary transition-colors" prefetch={false}>
               {t('institution_dashboard_nav')}
+          </Link>
+          <Link href="/video-test" className="flex items-center gap-2 hover:text-primary transition-colors" prefetch={false}>
+              <TestTube className="h-4 w-4" />
+              Video Test
           </Link>
         </nav>
         <div className="flex items-center gap-4">
