@@ -203,7 +203,7 @@
   },
   "institution_dashboard": {
     "title": { "en": "Institution Dashboard", "hi": "संस्था डैशबोर्ड", "pa": "ਸੰਸਥਾ ਡੈਸ਼ਬੋਰਡ" },
-    "desc": { "en": "Manage patient requests and institutional data.", "hi": "रोगी अनुरोधों और संस्थागत डेटा का प्रबंधन करें।", "pa": "ਮਰੀਜ਼ਾਂ ਦੀਆਂ ਬੇਨਤੀਆਂ ਅਤੇ ਸੰਸਥਾਗਤ ਡੇਟਾ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ।" }
+    "desc": { "en": "Manage patient consultancy requests, monitor statuses, and join calls seamlessly from one place.", "hi": "रोगी परामर्श अनुरोधों का प्रबंधन करें, स्थितियों की निगरानी करें, और एक ही स्थान से निर्बाध रूप से कॉल में शामिल हों।", "pa": "ਮਰੀਜ਼ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ, ਸਥਿਤੀਆਂ ਦੀ ਨਿਗਰਾਨੀ ਕਰੋ, ਅਤੇ ਇੱਕ ਥਾਂ ਤੋਂ ਸਹਿਜੇ ਹੀ ਕਾਲਾਂ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ।" }
   },
   "view_all": { "en": "View All", "hi": "सभी देखें", "pa": "ਸਾਰੇ ਵੇਖੋ" },
   "table": {
@@ -218,23 +218,65 @@
     "completed": { "en": "Completed", "hi": "पूर्ण", "pa": "ਪੂਰਾ ਹੋਇਆ" },
     "filled": { "en": "Filled", "hi": "भरा हुआ", "pa": "ਭਰਿਆ ਹੋਇਆ" }
   },
-  "registration_form": {
-    "title": { "en": "Registration Form", "hi": "पंजीकरण फॉर्म", "pa": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਫਾਰਮ" },
-    "desc": { "en": "Create your account to access our services.", "hi": "हमारी सेवाओं तक पहुँचने के लिए अपना खाता बनाएँ।", "pa": "ਸਾਡੀਆਂ ਸੇਵਾਵਾਂ ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ।" },
-    "full_name_label": { "en": "Full Name", "hi": "पूरा नाम", "pa": "ਪੂਰਾ ਨਾਮ" },
-    "name_placeholder": { "en": "Enter your full name", "hi": "अपना पूरा नाम भरें", "pa": "ਆਪਣਾ ਪੂਰਾ ਨਾਮ ਦਰਜ ਕਰੋ" },
-    "email_label": { "en": "Email", "hi": "ईमेल", "pa": "ਈ - ਮੇਲ" },
-    "email_placeholder": { "en": "Enter your email", "hi": "अपना ईमेल दर्ज करें", "pa": "ਆਪਣਾ ਈਮੇਲ ਦਰਜ ਕਰੋ" },
-    "password_label": { "en": "Password", "hi": "पासवर्ड", "pa": "ਪਾਸਵਰਡ" },
-    "password_placeholder": { "en": "Enter your password", "hi": "अपना पासवर्ड दर्ज करें", "pa": "ਆਪਣਾ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ" },
-    "register_button": { "en": "Register", "hi": "पंजीकरण", "pa": "ਰਜਿਸਟਰ" },
-    "or": { "en": "OR", "hi": "या", "pa": "ਜਾਂ" },
-    "google_signin": { "en": "Sign in with Google", "hi": "Google से साइन इन करें", "pa": "Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ" }
+  "Registration Form": {
+    "en": "Registration Form",
+    "hi": "पंजीकरण फॉर्म",
+    "pa": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਫਾਰਮ"
   },
-  "login_form": {
-      "title": { "en": "Login Form", "hi": "लॉगिन फ़ॉर्म", "pa": "ਲੌਗਇਨ ਫਾਰਮ" },
-      "desc": { "en": "Sign in to access your account.", "hi": "अपने खाते तक पहुँचने के लिए साइन इन करें।", "pa": "ਆਪਣੇ ਖਾਤੇ ਨੂੰ ਐਕਸੈਸ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।" },
-      "login_button": { "en": "Login", "hi": "लॉग इन करें", "pa": "ਲਾਗਿਨ" }
+  "Full Name": {
+    "en": "Full Name",
+    "hi": "पूरा नाम",
+    "pa": "ਪੂਰਾ ਨਾਮ"
+  },
+  "Enter your full name": {
+    "en": "Enter your full name",
+    "hi": "अपना पूरा नाम भरें",
+    "pa": "ਆਪਣਾ ਪੂਰਾ ਨਾਮ ਦਰਜ ਕਰੋ"
+  },
+  "Email": {
+    "en": "Email",
+    "hi": "ईमेल",
+    "pa": "ਈ - ਮੇਲ"
+  },
+  "Enter your email": {
+    "en": "Enter your email",
+    "hi": "अपना ईमेल दर्ज करें",
+    "pa": "ਆਪਣਾ ਈਮੇਲ ਦਰਜ ਕਰੋ"
+  },
+  "Password": {
+    "en": "Password",
+    "hi": "पासवर्ड",
+    "pa": "ਪਾਸਵਰਡ"
+  },
+  "Enter your password": {
+    "en": "Enter your password",
+    "hi": "अपना पासवर्ड दर्ज करें",
+    "pa": "ਆਪਣਾ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ"
+  },
+  "Register": {
+    "en": "Register",
+    "hi": "पंजीकरण",
+    "pa": "ਰਜਿਸਟਰ"
+  },
+  "or": {
+    "en": "OR",
+    "hi": "या",
+    "pa": "ਜਾਂ"
+  },
+  "Signin with Google": {
+    "en": "Sign in with Google",
+    "hi": "Google से साइन इन करें",
+    "pa": "Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ"
+  },
+  "Login Form": {
+      "en": "Login Form",
+      "hi": "लॉगिन फ़ॉर्म",
+      "pa": "ਲੌਗਇਨ ਫਾਰਮ"
+  },
+  "Login": {
+      "en": "Login",
+      "hi": "लॉग इन करें",
+      "pa": "ਲਾਗਿਨ"
   },
   "switch_to_login": { "en": "Already have an account? Login", "hi": "पहले से ही एक खाता श्रेष्ठ है? लॉग इन करें", "pa": "ਪਹਿਲਾਂ ਤੋਂ ਹੀ ਇੱਕ ਖਾਤਾ ਹੈ? ਲਾਗਿਨ" },
   "switch_to_register": { "en": "Don't have an account? Register", "hi": "खाता नहीं है? पंजीकरण", "pa": "ਖਾਤਾ ਨਹੀਂ ਹੈ? ਰਜਿਸਟਰ" },
@@ -285,27 +327,66 @@
         "pa": "ਜਮ੍ਹਾਂ ਕਰ ਰਿਹਾ ਹੈ..."
     }
   },
-  "video_call": {
-    "title": {
-        "en": "Consultancy",
-        "hi": "वीडियो परामर्श",
-        "pa": "ਵੀਡੀਓ ਸਲਾਹ"
-    },
-    "desc": {
-        "en": "Consult your doctor",
-        "hi": "रोगी या डॉक्टर के रूप में वीडियो कॉल में शामिल हों। परीक्षण के लिए, आप प्रत्येक लिंक को एक अलग ब्राउज़र विंडो में खोल सकते हैं (उदाहरण के लिए, एक सामान्य विंडो में और एक गुप्त मोड में)।",
-        "pa": "ਮਰੀਜ਼ ਜਾਂ ਡਾਕਟਰ ਵਜੋਂ ਵੀਡੀਓ ਕਾਲ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ। ਜਾਂਚ ਲਈ, ਤੁਸੀਂ ਹਰੇਕ ਲਿੰਕ ਨੂੰ ਇੱਕ ਵੱਖਰੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੰਡੋ ਵਿੱਚ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ (ਉਦਾਹਰਨ ਲਈ, ਇੱਕ ਆਮ ਵਿੰਡੋ ਵਿੱਚ ਅਤੇ ਇੱਕ ਇਨਕੋਗਨਿਟੋ ਵਿੱਚ)।"
-    },
-    "patient": {
-        "en": "Patient",
-        "hi": "रोगी के रूप में शामिल हों",
-        "pa": "ਮਰੀਜ਼ ਵਜੋਂ ਸ਼ਾਮਲ ਹੋਵੋ"
-    },
-    "doctor": {
-        "en": "Doctor",
-        "hi": "डॉक्टर के रूप में शामिल हों",
-        "pa": "ਡਾਕਟਰ ਵਜੋਂ ਸ਼ਾਮਲ ਹੋਵੋ"
-    }
+  "Consultancy": {
+    "en": "Consultancy",
+    "hi": "परामर्श",
+    "pa": "ਸਲਾਹ"
+  },
+  "Consult your Doctor": {
+    "en": "Consult your Doctor",
+    "hi": "अपने डॉक्टर से सलाह लें",
+    "pa": "ਆਪਣੇ ਡਾਕਟਰ ਨਾਲ ਸਲਾਹ ਕਰੋ"
+  },
+  "Patient": {
+    "en": "Patient",
+    "hi": "रोगी",
+    "pa": "ਮਰੀਜ਼"
+  },
+  "Doctor": {
+    "en": "Doctor",
+    "hi": "डॉक्टर",
+    "pa": "ਡਾਕਟਰ"
+  },
+  "Institution Dashboard": {
+    "en": "Institution Dashboard",
+    "hi": "संस्था डैशबोर्ड",
+    "pa": "ਸੰਸਥਾ ਡੈਸ਼ਬੋਰਡ"
+  },
+  "Manage patient consultancy requests, monitor statuses, and join calls seamlessly from one place.": {
+    "en": "Manage patient consultancy requests, monitor statuses, and join calls seamlessly from one place.",
+    "hi": "रोगी परामर्श अनुरोधों का प्रबंधन करें, स्थितियों की निगरानी करें, और एक ही स्थान से निर्बाध रूप से कॉल में शामिल हों।",
+    "pa": "ਮਰੀਜ਼ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ, ਸਥਿਤੀਆਂ ਦੀ ਨਿਗਰਾਨੀ ਕਰੋ, ਅਤੇ ਇੱਕ ਥਾਂ ਤੋਂ ਸਹਿਜੇ ਹੀ ਕਾਲਾਂ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ।"
+  },
+  "emergency_page_warning": {
+    "en": "If this is a life-threatening emergency, call your local emergency number immediately.",
+    "hi": "यदि यह एक जानलेवा आपात स्थिति है, तो तुरंत अपने स्थानीय आपातकालीन नंबर पर कॉल करें।",
+    "pa": "ਜੇ ਇਹ ਇੱਕ ਜਾਨਲੇਵਾ ਐਮਰਜੈਂਸੀ ਹੈ, ਤਾਂ ਤੁਰੰਤ ਆਪਣੇ ਸਥਾਨਕ ਐਮਰਜੈਂਸੀ ਨੰਬਰ 'ਤੇ ਕਾਲ ਕਰੋ।"
+  },
+  "emergency_type_label": {
+    "en": "Type of Emergency",
+    "hi": "आपातकाल का प्रकार",
+    "pa": "ਐਮਰਜੈਂਸੀ ਦੀ ਕਿਸਮ"
+  },
+  "emergency_types_cardiac": { "en": "Cardiac", "hi": "हृदय संबंधी", "pa": "ਦਿਲ ਸੰਬੰਧੀ" },
+  "emergency_types_respiratory": { "en": "Respiratory", "hi": "श्वसन संबंधी", "pa": "ਸਾਹ ਸੰਬੰਧੀ" },
+  "emergency_types_trauma": { "en": "Trauma", "hi": "ट्रामा", "pa": "ਸਦਮਾ" },
+  "emergency_types_neurological": { "en": "Neurological", "hi": "तंत्रिका संबंधी", "pa": "ਤੰਤੂ ਵਿਗਿਆਨਕ" },
+  "emergency_types_abdominal": { "en": "Abdominal", "hi": "पेट संबंधी", "pa": "ਪੇਟ ਸੰਬੰਧੀ" },
+  "emergency_types_obstetric": { "en": "Obstetric", "hi": "प्रसूति", "pa": "ਪ੍ਰਸੂਤੀ" },
+  "emergency_types_psychiatric": { "en": "Psychiatric", "hi": "मनोरोग", "pa": "ਮਨੋਵਿਗਿਆਨਕ" },
+  "emergency_types_environmental": { "en": "Environmental", "hi": "पर्यावरणीय", "pa": "ਵਾਤਾਵਰਣ ਸੰਬੰਧੀ" },
+  "emergency_types_other": { "en": "Other", "hi": "अन्य", "pa": "ਹੋਰ" },
+  "live_location_label": { "en": "Live Location", "hi": "लाइव लोकेशन", "pa": "ਲਾਈਵ ਟਿਕਾਣਾ" },
+  "get_live_location_button": { "en": "Get Live Location", "hi": "लाइव लोकेशन प्राप्त करें", "pa": "ਲਾਈਵ ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕਰੋ" },
+  "fetching_location_button": { "en": "Fetching Location...", "hi": "लोकेशन प्राप्त हो रहा है...", "pa": "ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ..." },
+  "additional_details_label": { "en": "Additional Details (Optional)", "hi": "अतिरिक्त विवरण (वैकल्पिक)", "pa": "ਵਧੀਕ ਵੇਰਵੇ (ਵਿਕਲਪਿਕ)" },
+  "additional_details_placeholder": { "en": "e.g., 'Patient is unconscious', 'Trapped in vehicle'", "hi": "जैसे, 'रोगी बेहोश है', 'वाहन में फंसा हुआ है'", "pa": "ਉਦਾਹਰਨ ਲਈ, 'ਮਰੀਜ਼ ਬੇਹੋਸ਼ ਹੈ', 'ਗੱਡੀ ਵਿੱਚ ਫਸਿਆ ਹੋਇਆ ਹੈ'" },
+  "call_for_help_button": { "en": "Call for Help", "hi": "मदद के लिए बुलाओ", "pa": "ਮਦਦ ਲਈ ਕਾਲ ਕਰੋ" },
+  "alerting_button": { "en": "Alerting...", "hi": "सचेत किया जा रहा है...", "pa": "ਸੁਚੇਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ..." },
+  "alert_emergency_services_alerted": {
+    "en": "Emergency services have been alerted with your details. Help is on the way.",
+    "hi": "आपातकालीन सेवाओं को आपके विवरण के साथ सचेत कर दिया गया है। मदद रास्ते में है।",
+    "pa": "ਐਮਰਜੈਂਸੀ ਸੇਵਾਵਾਂ ਨੂੰ ਤੁਹਾਡੇ ਵੇਰਵਿਆਂ ਨਾਲ ਸੁਚੇਤ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਮਦਦ ਰਸਤੇ ਵਿੱਚ ਹੈ।"
   },
   "toast": {
     "request_queued": { "en": "Request Queued", "hi": "अनुरोध कतार में है", "pa": "ਬੇਨਤੀ ਕਤਾਰ ਵਿੱਚ ਹੈ" },
@@ -334,6 +415,16 @@
     "auth_required_desc": { "en": "You must be logged in to submit a request.", "hi": "अनुरोध सबमिट करने के लिए आपको लॉग इन होना चाहिए।", "pa": "ਬੇਨਤੀ ਦਰਜ ਕਰਨ ਲਈ ਤੁਹਾਨੂੰ ਲਾਗਇਨ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।" },
     "request_submitted": { "en": "Request Submitted", "hi": "अनुरोध सबमिट किया गया", "pa": "ਬੇਨਤੀ ਦਰਜ ਕੀਤੀ ਗਈ" },
     "request_submitted_desc": { "en": "Your consultancy request has been submitted successfully.", "hi": "आपका परामर्श अनुरोध सफलतापूर्वक सबमिट कर दिया गया है।", "pa": "ਤੁਹਾਡੀ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀ ਬੇਨਤੀ ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਹੋ ਗਈ ਹੈ।" },
-    "submission_failed": { "en": "Submission Failed", "hi": "सबमिशन विफल", "pa": "ਸਬਮਿਸ਼ਨ ਫੇਲ੍ਹ ਹੋ ਗਿਆ" }
+    "submission_failed": { "en": "Submission Failed", "hi": "सबमिशन विफल", "pa": "ਸਬਮਿਸ਼ਨ ਫੇਲ੍ਹ ਹੋ ਗਿਆ" },
+    "geolocation_not_supported_title": { "en": "Geolocation Not Supported", "hi": "जियोलोकेशन समर्थित नहीं है", "pa": "ਜੀਓਲੋਕੇਸ਼ਨ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ" },
+    "geolocation_not_supported_desc": { "en": "Your browser does not support geolocation.", "hi": "आपका ब्राउज़र जियोलोकेशन का समर्थन नहीं करता है।", "pa": "ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਜੀਓਲੋਕੇਸ਼ਨ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ ਹੈ।" },
+    "location_acquired_title": { "en": "Location Acquired", "hi": "स्थान प्राप्त हुआ", "pa": "ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕੀਤਾ ਗਿਆ" },
+    "location_acquired_desc": { "en": "Your current location has been successfully fetched.", "hi": "आपका वर्तमान स्थान सफलतापूर्वक प्राप्त कर लिया गया है।", "pa": "ਤੁਹਾਡਾ ਮੌਜੂਦਾ ਟਿਕਾਣਾ ਸਫਲਤਾਪੂਰਵਕ ਪ੍ਰਾਪਤ ਕਰ ਲਿਆ ਗਿਆ ਹੈ।" },
+    "location_error_title": { "en": "Location Error", "hi": "स्थान त्रुटि", "pa": "ਟਿਕਾਣਾ ਗਲਤੀ" },
+    "location_error_desc": { "en": "Could not get location:", "hi": "स्थान नहीं मिल सका:", "pa": "ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ:" },
+    "emergency_type_required": { "en": "Please select an emergency type.", "hi": "कृपया एक आपातकालीन प्रकार चुनें।", "pa": "ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਐਮਰਜੈਂਸੀ ਦੀ ਕਿਸਮ ਚੁਣੋ।" },
+    "location_required": { "en": "Please provide your location.", "hi": "कृपया अपना स्थान प्रदान करें।", "pa": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਟਿਕਾਣਾ ਪ੍ਰਦਾਨ ਕਰੋ।" }
   }
 }
+
+    
