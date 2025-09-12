@@ -14,9 +14,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-const PharmacyMap = () => {
-  const [userPosition, setUserPosition] = useState<google.maps.LatLngLiteral | null>(null);
-  const [pharmacies, setPharmacies] = useState<google.maps.places.PlaceResult[]>([]);
+const PharmacyMap = ({ setPharmacies, setUserPosition, userPosition }: { setPharmacies: (p: google.maps.places.PlaceResult[]) => void, setUserPosition: (p: google.maps.LatLngLiteral) => void, userPosition: google.maps.LatLngLiteral | null }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const map = useMap();
@@ -42,20 +40,19 @@ const PharmacyMap = () => {
         setLoading(false);
       }
     );
-  }, []);
+  }, [setUserPosition]);
 
   useEffect(() => {
     if (!userPosition || !map) {
       return;
     }
 
-    // Pan map to user location
     map.panTo(userPosition);
 
     const service = new google.maps.places.PlacesService(map);
     const request: google.maps.places.PlaceSearchRequest = {
       location: userPosition,
-      radius: 5000, // 5km radius
+      radius: 5000, 
       type: 'pharmacy',
     };
 
@@ -69,11 +66,11 @@ const PharmacyMap = () => {
         setError(`Failed to fetch pharmacies: ${status}`);
       }
     });
-  }, [userPosition, map, toast]);
+  }, [userPosition, map, toast, setPharmacies]);
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center">
+      <div className="absolute inset-0 bg-background/80 flex items-center justify-center z-10">
         <Loader2 className="h-8 w-8 animate-spin" />
         <p className="ml-2">Finding nearby pharmacies...</p>
       </div>
@@ -82,31 +79,13 @@ const PharmacyMap = () => {
 
   if (error) {
     return (
-      <div className="flex h-full items-center justify-center text-destructive">
+      <div className="absolute inset-0 bg-destructive/20 flex items-center justify-center z-10 text-destructive">
         <p>{error}</p>
       </div>
     );
   }
 
-  return (
-    <>
-      {userPosition && (
-        <AdvancedMarker position={userPosition} title="Your Location">
-          <MapPin className="h-8 w-8 text-blue-600" />
-        </AdvancedMarker>
-      )}
-      {pharmacies.map((pharmacy) => (
-        pharmacy.geometry?.location &&
-        <AdvancedMarker
-          key={pharmacy.place_id}
-          position={pharmacy.geometry.location}
-          title={pharmacy.name}
-        >
-          <Store className="text-red-500" />
-        </AdvancedMarker>
-      ))}
-    </>
-  );
+  return null;
 };
 
 const PharmacyList = ({ pharmacies, onSelectPharmacy }: { pharmacies: google.maps.places.PlaceResult[], onSelectPharmacy: (location: google.maps.LatLng | null) => void }) => {
@@ -144,9 +123,9 @@ const PharmacyList = ({ pharmacies, onSelectPharmacy }: { pharmacies: google.map
 
 export default function PharmaciesPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const [userPosition, setUserPosition] = useState<google.maps.LatLngLiteral | null>(null);
   const [pharmacies, setPharmacies] = useState<google.maps.places.PlaceResult[]>([]);
-  const map = useMap();
-
+  const [map, setMap] = useState<google.maps.Map | null>(null);
 
   const handleSelectPharmacy = (location: google.maps.LatLng | null) => {
     if(map && location) {
@@ -157,22 +136,20 @@ export default function PharmaciesPage() {
 
   if (!apiKey) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-destructive font-bold text-lg">
-          Google Maps API key is missing. Please configure it in your environment variables.
+      <div className="flex items-center justify-center h-[calc(100vh-80px)]">
+        <p className="text-destructive font-bold text-lg p-8 text-center">
+          Google Maps API key is missing. Please add it to your .env.local file as NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.
         </p>
       </div>
     );
   }
   
   return (
-    <div className="h-[calc(100vh-80px)] grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
+    <div className="h-[calc(100vh-80px)] grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-background">
         <div className="md:col-span-1 h-full">
-             <APIProvider apiKey={apiKey}>
-                <PharmacyList pharmacies={pharmacies} onSelectPharmacy={handleSelectPharmacy}/>
-             </APIProvider>
+            <PharmacyList pharmacies={pharmacies} onSelectPharmacy={handleSelectPharmacy}/>
         </div>
-        <div className="md:col-span-2 h-full rounded-lg overflow-hidden">
+        <div className="md:col-span-2 h-full rounded-lg overflow-hidden relative">
             <APIProvider apiKey={apiKey}>
                 <Map
                     defaultCenter={{ lat: 20.5937, lng: 78.9629 }} // Default to center of India
@@ -180,9 +157,25 @@ export default function PharmaciesPage() {
                     mapId="pharmacy-map"
                     gestureHandling={'greedy'}
                     disableDefaultUI={true}
+                    onLoad={(map) => setMap(map)}
                 >
-                    <PharmacyMap />
+                  {userPosition && (
+                    <AdvancedMarker position={userPosition} title="Your Location">
+                      <MapPin className="h-8 w-8 text-blue-600" />
+                    </AdvancedMarker>
+                  )}
+                  {pharmacies.map((pharmacy) => (
+                    pharmacy.geometry?.location &&
+                    <AdvancedMarker
+                      key={pharmacy.place_id}
+                      position={pharmacy.geometry.location}
+                      title={pharmacy.name}
+                    >
+                      <Store className="text-red-500 h-6 w-6" />
+                    </AdvancedMarker>
+                  ))}
                 </Map>
+                <PharmacyMap setPharmacies={setPharmacies} setUserPosition={setUserPosition} userPosition={userPosition}/>
             </APIProvider>
         </div>
     </div>
