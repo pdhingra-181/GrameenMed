@@ -165,27 +165,15 @@ export default function Home() {
           {t('home_subtitle')}
         </p>
 
-        <Collapsible
-          open={isAboutOpen}
-          onOpenChange={setIsAboutOpen}
-          className="w-full max-w-2xl mx-auto"
-        >
-          <CollapsibleContent className="space-y-4 pb-4 text-left">
-              <h3 className="text-2xl font-bold text-center">{t('about_sehat_title')}</h3>
-              <p className="text-base text-foreground/80 text-center">
-                {t('about_sehat_desc')}
-              </p>
-          </CollapsibleContent>
-           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-              <CollapsibleTrigger asChild>
-                <Button size="lg" variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background cursor-pointer">
-                  {t('learn_more')}
-                  <ChevronsUpDown className="h-4 w-4 ml-2" />
-                </Button>
-              </CollapsibleTrigger>
+        <div className="w-full max-w-2xl mx-auto mb-16 text-center">
+            <h3 className="text-2xl font-bold">{t('about_sehat_title')}</h3>
+            <p className="text-base text-foreground/80 mt-2">
+              {t('about_sehat_desc')}
+            </p>
+           <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
               <ConsultancyButton />
            </div>
-        </Collapsible>
+        </div>
 
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
@@ -238,10 +226,10 @@ export default function Home() {
                   </div>
                   <Card className="bg-transparent border-0 shadow-none mt-4 w-full">
                     <CardHeader className="p-0">
-                      <CardTitle className="text-lg font-bold">{t(`how_it_works_${index}_title`)}</CardTitle>
+                      <CardTitle className="text-lg font-bold">{t(`how_it_works_steps_${index}_title`)}</CardTitle>
                     </CardHeader>
                     <CardContent className="p-0 mt-2">
-                      <p className="text-foreground/80 text-base">{t(`how_it_works_${index}_description`)}</p>
+                      <p className="text-foreground/80 text-base">{t(`how_it_works_steps_${index}_description`)}</p>
                     </CardContent>
                   </Card>
                 </div>

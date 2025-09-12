@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Heart, Calendar, Phone, LogOut, Briefcase, Video, TestTube } from 'lucide-react';
+import { Calendar, Phone, LogOut, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -129,9 +129,6 @@ export function Header() {
           </Link>
           <Link href="/#how-it-works-section" onClick={(e) => handleScrollClick(e, 'how-it-works-section')} className="hover:text-primary transition-colors" prefetch={false}>
             {t('how_it_works_nav')}
-          </Link>
-           <Link href="/#learn-more-section" onClick={(e) => handleScrollClick(e, 'learn-more-section')} className="hover:text-primary transition-colors" prefetch={false}>
-            {t('learn_more_nav')}
           </Link>
           <Link href="/dashboard" className="hover:text-primary transition-colors" prefetch={false}>
               {t('institution_dashboard_nav')}
