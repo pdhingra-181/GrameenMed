@@ -1,31 +1,44 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Rules for consultancy appointments
-    match /appointments/{appointmentId} {
-      // Patients can create their own appointments.
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-
-      // Patients can ONLY read their own appointments.
-      allow get: if request.auth != null && request.auth.uid == resource.data.userId;
-      
-      // Dashboard/Admins can list/read all appointments and update any appointment (e.g., to schedule it).
-      allow list, read, update: if request.auth != null;
-    }
-
-    // Rules for medicine requests
-    match /medicine_requests/{requestId} {
-      // Patients can create their own medicine requests.
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-
-      // Dashboard/Admins can list/read all requests and update any request (e.g., to approve/reject).
-      allow list, read, update: if request.auth != null;
-    }
-
-    // Rules for video call signaling. It is safe for any authenticated user to write here.
+    // --- Video Call Signaling ---
+    // Allows any authenticated user to create/read/write to the calls
+    // collection. This is necessary for the WebRTC signaling to work.
     match /calls/{callId}/{allPaths=} {
       allow read, write: if request.auth != null;
+    }
+
+    // --- Consultancy Appointments ---
+    match /appointments/{appointmentId} {
+      // Allow a logged-in user to create their own appointment.
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+
+      // Allow any authenticated user (e.g., a doctor on the dashboard) to read,
+      // and update appointments.
+      allow read, update: if request.auth != null;
+    }
+
+    // Allow any authenticated user to list the entire appointments collection.
+    // This is required for the dashboard to display all requests.
+    match /appointments {
+       allow list: if request.auth != null;
+    }
+
+    // --- Medicine Requests ---
+    match /medicine_requests/{requestId} {
+      // Allow a logged-in user to create their own medicine request.
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+
+      // Allow any authenticated user (e.g., a doctor) to read and update requests.
+      allow read, update: if request.auth != null;
+    }
+
+    // Allow any authenticated user to list the entire medicine_requests collection.
+    // This is required for the dashboard to display all requests.
+     match /medicine_requests {
+       allow list: if request.auth != null;
     }
   }
 }
