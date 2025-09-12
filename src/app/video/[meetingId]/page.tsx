@@ -43,9 +43,9 @@ export default function VideoPage() {
   useEffect(() => {
     if (!user || !meetingId || typeof window === 'undefined') return;
 
-    let unsubscribes: Unsubscribe[] = [];
-    let peerConnection: RTCPeerConnection;
     let localStream: MediaStream;
+    let peerConnection: RTCPeerConnection;
+    const unsubscribes: Unsubscribe[] = [];
 
     const startCallLogic = async () => {
         try {
@@ -87,11 +87,11 @@ export default function VideoPage() {
         };
         
         peerConnection.onconnectionstatechange = () => {
-            if (peerConnection.connectionState === 'connected') {
-              setIsConnecting(false);
+             if (peerConnection.connectionState === 'connected') {
+                setIsConnecting(false);
             }
             if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed' || peerConnection.connectionState === 'closed') {
-               if(!callEnded) handleHangUp(false);
+                if(!callEnded) handleHangUp(false);
             }
         };
 
@@ -113,7 +113,7 @@ export default function VideoPage() {
         
         const callDocSnap = await getDoc(callDocRef);
 
-        if (!callDocSnap.exists()) {
+        if (!callDocSnap.exists()) { // This is the caller
             const offerDescription = await peerConnection.createOffer();
             await peerConnection.setLocalDescription(offerDescription);
             const offer = { sdp: offerDescription.sdp, type: offerDescription.type };
@@ -138,7 +138,7 @@ export default function VideoPage() {
             });
             unsubscribes.push(unsubAnswerCandidates);
 
-        } else {
+        } else { // This is the answerer
             const offerDescription = callDocSnap.data().offer;
             await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
 
@@ -291,5 +291,3 @@ export default function VideoPage() {
     </div>
   );
 }
-
-    
