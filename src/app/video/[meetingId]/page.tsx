@@ -245,7 +245,7 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
   }
 
   return (
-    <div className="flex flex-col h-screen bg-black text-white p-4">
+    <div className="relative flex flex-col h-screen bg-black text-white p-4">
       <div className="relative flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Remote Video */}
         <div className="relative w-full h-full bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center">
@@ -267,7 +267,7 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
         </div>
       </div>
 
-      <div className="flex justify-center items-center gap-4 p-4 mt-4 bg-gray-900/50 rounded-full max-w-xs mx-auto">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex justify-center items-center gap-4 p-4 bg-gray-900/50 rounded-full">
         <Button variant={isMuted ? "destructive" : "secondary"} size="icon" className="rounded-full h-14 w-14" onClick={toggleMute}>
             {isMuted ? <MicOff /> : <Mic />}
         </Button>
