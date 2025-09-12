@@ -65,17 +65,17 @@ export default function Home() {
   const stats = [
     {
       icon: <Users className="h-8 w-8 text-foreground" />,
-      value: '50K+',
+      value: '',
       label: 'Happy Patients',
     },
     {
       icon: <ShieldCheck className="h-8 w-8 text-foreground" />,
-      value: '99.9%',
+      value: '',
       label: 'Success Rate',
     },
     {
       icon: <Clock className="h-8 w-8 text-foreground" />,
-      value: '24/7',
+      value: '',
       label: 'Available',
     },
   ];
@@ -140,10 +140,6 @@ export default function Home() {
         </p>
 
         <div className="w-full max-w-2xl mx-auto mb-16 text-center">
-            <h3 className="text-2xl font-bold">{t('about_sehat_title')}</h3>
-            <p className="text-base text-foreground/80 mt-2">
-              {t('about_sehat_desc')}
-            </p>
            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
               <ConsultancyButton />
               <BookMedicineButton />
