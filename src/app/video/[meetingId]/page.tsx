@@ -2,6 +2,8 @@
 'use client';
 
 import { useEffect, useRef, useState, use } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuthState } from 'react-firebase-hooks/auth';
 import {
   collection,
   doc,
@@ -13,11 +15,12 @@ import {
   getDocs,
   updateDoc,
 } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Loader2 } from 'lucide-react';
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 // Use Google's public STUN servers.
 const servers = {
@@ -31,6 +34,9 @@ const servers = {
 
 export default function VideoPage({ params }: { params: Promise<{ meetingId: string }> }) {
   const { meetingId } = use(params);
+  const [user, authLoading] = useAuthState(auth);
+  const router = useRouter();
+  const { toast } = useToast();
   
   const [isMuted, setIsMuted] = useState(false);
   const [isCameraOff, setIsCameraOff] = useState(false);
@@ -46,6 +52,19 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
+    if (authLoading) {
+        return;
+    }
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Required",
+            description: "You must be logged in to join a video call.",
+        });
+        router.push('/register');
+        return;
+    }
+
     let unsubscribes: (() => void)[] = [];
 
     const setup = async () => {
@@ -152,14 +171,9 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
 
     return () => {
       unsubscribes.forEach(unsub => unsub());
-      if (peerConnectionRef.current) {
-        peerConnectionRef.current.close();
-      }
-      localStreamRef.current?.getTracks().forEach(track => track.stop());
-      
-      // Do not delete the call document here on unmount to allow reconnection
+      handleHangUpClick();
     };
-  }, [meetingId]);
+  }, [meetingId, user, authLoading, router, toast]);
 
   const toggleMute = () => {
     if (localStreamRef.current) {
@@ -184,17 +198,22 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
     }
     
     // Clean up Firestore
-    const callDocRef = doc(db, 'calls', meetingId);
-    const offerCandidatesSnapshot = await getDocs(collection(callDocRef, 'offerCandidates'));
-    offerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
-    
-    const answerCandidatesSnapshot = await getDocs(collection(callDocRef, 'answerCandidates'));
-    answerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
-    
-    await deleteDoc(callDocRef);
+    try {
+        const callDocRef = doc(db, 'calls', meetingId);
+        const offerCandidatesSnapshot = await getDocs(collection(callDocRef, 'offerCandidates'));
+        offerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
+        
+        const answerCandidatesSnapshot = await getDocs(collection(callDocRef, 'answerCandidates'));
+        answerCandidatesSnapshot.forEach(d => deleteDoc(d.ref));
+        
+        await deleteDoc(callDocRef);
+    } catch (error) {
+        // It's possible the doc is already deleted by the other user
+        console.warn("Could not clean up call document, it may have already been deleted.", error);
+    }
   };
 
-  if (loading) {
+  if (authLoading || loading) {
     return <div className="flex flex-col gap-4 justify-center items-center h-screen"><Loader2 className="h-12 w-12 animate-spin" /><p>Initializing call...</p></div>;
   }
   
@@ -237,16 +256,10 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
             }
         </div>
 
-        {/* Local Video - Large Screen */}
-        <div className="relative w-full h-full hidden md:block bg-gray-800 rounded-lg overflow-hidden">
+        {/* Local Video */}
+        <div className="absolute bottom-20 right-6 md:static w-32 h-48 md:w-full md:h-full border-2 border-gray-700 rounded-lg overflow-hidden z-10 bg-gray-800">
              <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
-             {isCameraOff && <div className="absolute inset-0 flex items-center justify-center bg-gray-800"><VideoOff className="h-12 w-12 text-white" /></div>}
-        </div>
-
-        {/* Local Video - Mobile Picture-in-Picture */}
-        <div className="absolute bottom-20 right-6 w-32 h-48 md:hidden border-2 border-gray-700 rounded-lg overflow-hidden z-10">
-            <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
-            {isCameraOff && <div className="absolute inset-0 flex items-center justify-center bg-gray-800/80"><VideoOff className="h-8 w-8 text-white" /></div>}
+             {isCameraOff && <div className="absolute inset-0 flex items-center justify-center bg-gray-800/80"><VideoOff className="h-12 w-12 text-white" /></div>}
         </div>
       </div>
 
@@ -264,3 +277,5 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
     </div>
   );
 }
+
+    
