@@ -1,258 +1,190 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { useLanguage } from "@/hooks/use-language";
-import { Loader2, Mic, Paperclip, Send, Pill } from "lucide-react";
-import { createMedicineRequest } from "@/app/actions/createMedicineRequest";
+import { Search, Store, Tag, Stethoscope, ShieldCheck, TestTube, Heart, Lung, Bone, Brain, Droplets, Smile, Baby, Shield, Activity, Leaf, Pill } from "lucide-react";
+import { seedMedicines } from "@/app/actions/seedMedicines";
+import { getMedicines, Medicine } from "@/app/actions/getMedicines";
 
-const MAX_FILE_SIZE_MB = 1;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+const quickLinks = [
+    { name: "Pharmacy Near Me", icon: Store, href: "#" },
+    { name: "Get 20% off on Medicines", icon: Tag, href: "#" },
+    { name: "Doctor Appointment", icon: Stethoscope, href: "/consult" },
+    { name: "Health Insurance", icon: ShieldCheck, href: "#" },
+    { name: "Lab Tests", icon: TestTube, href: "#" },
+];
 
-export default function MedicineBookingPage() {
-  const [user, loading] = useAuthState(auth);
-  const router = useRouter();
-  const { t, language } = useLanguage();
+const healthConditions = [
+    { name: "Diabetes Care", icon: Droplets },
+    { name: "Cardiac Care", icon: Heart },
+    { name: "Stomach Care", icon: Activity },
+    { name: "Pain Relief", icon: Bone },
+    { name: "Liver Care", icon: Shield },
+    { name: "Oral Care", icon: Smile },
+    { name: "Respiratory", icon: Lung },
+    { name: "Sexual Health", icon: Heart },
+    { name: "Elderly Care", icon: Baby },
+    { name: "Cold & Immunity", icon: Shield },
+];
+
+export default function MedicinePage() {
   const { toast } = useToast();
-
-  const [patientName, setPatientName] = useState("");
-  const [patientEmail, setPatientEmail] = useState("");
-  const [description, setDescription] = useState("");
-  const [fileDataUrl, setFileDataUrl] = useState<string | null>(null);
-  const [fileName, setFileName] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push("/register");
-    }
-    if (user) {
-        setPatientName(user.displayName || "");
-        setPatientEmail(user.email || "");
-    }
-  }, [user, loading, router]);
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-    if (selectedFile) {
-      if (!selectedFile.type.startsWith("image/") && selectedFile.type !== "application/pdf") {
+    const fetchMedicines = async () => {
+      setLoading(true);
+      const result = await getMedicines();
+      if (result.success) {
+        setMedicines(result.medicines || []);
+      } else {
         toast({
           variant: "destructive",
-          title: t('toast_invalid_file_type'),
-          description: t('toast_invalid_file_type_desc'),
+          title: "Error fetching medicines",
+          description: result.error,
         });
-        return;
       }
-
-      if (selectedFile.size > MAX_FILE_SIZE_BYTES) {
-        toast({
-          variant: "destructive",
-          title: "File is too large",
-          description: `Please select a file smaller than ${MAX_FILE_SIZE_MB}MB.`,
-        });
-        return;
-      }
-      
-      const reader = new FileReader();
-      reader.onload = (loadEvent) => {
-        setFileDataUrl(loadEvent.target?.result as string);
-        setFileName(selectedFile.name);
-      };
-      reader.onerror = (error) => {
-        console.error("FileReader error:", error);
-        toast({ variant: "destructive", title: "Error reading file" });
-      };
-      reader.readAsDataURL(selectedFile);
-    }
-  };
+      setLoading(false);
+    };
+    fetchMedicines();
+  }, [toast]);
   
-  const handleVoiceInput = (setter: React.Dispatch<React.SetStateAction<string>>) => {
-    if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-        recognition.lang = language;
-        recognition.onresult = (event: any) => {
-          setter(event.results[0][0].transcript);
-        };
-        recognition.start();
+  const handleSeedData = async () => {
+    const result = await seedMedicines();
+    if (result.success) {
+      toast({ title: "Success", description: "Sample medicines seeded." });
+      // Re-fetch medicines after seeding
+      const fetchResult = await getMedicines();
+      if (fetchResult.success) setMedicines(fetchResult.medicines || []);
+
     } else {
-        toast({
-            title: "Voice input not supported",
-            description: "Your browser does not support voice input.",
-            variant: "destructive",
-        });
+      toast({ variant: "destructive", title: "Error", description: result.error });
     }
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!patientName.trim() || !patientEmail.trim() || !description.trim()) {
-      toast({
-        variant: "destructive",
-        title: "All fields are required",
-        description: "Please fill out all the fields before submitting.",
-      });
-      return;
-    }
-
-    if (!user) {
-        toast({
-            variant: "destructive",
-            title: t('toast_auth_required'),
-            description: t('toast_auth_required_desc'),
-        });
-        return;
-    }
-
-    setIsSubmitting(true);
-    try {
-        const result = await createMedicineRequest({
-          patientName,
-          patientEmail,
-          description,
-          fileUrl: fileDataUrl,
-          uid: user.uid,
-        });
-
-        if (result.success) {
-            toast({
-              title: "Medicine Request Submitted",
-              description: "Your request has been sent for approval.",
-            });
-            router.push("/");
-        } else {
-            throw new Error(result.error || t('toast_submission_failed'));
-        }
-    } catch (error: any) {
-      console.error("Submission error:", error);
-      toast({
-        variant: "destructive",
-        title: t('toast_error'),
-        description: error.message || t('toast_submission_failed'),
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-  
-  if (loading || !user) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-12 w-12 animate-spin" />
-      </div>
-    );
-  }
+  const filteredMedicines = medicines.filter(medicine => 
+    medicine.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    medicine.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    medicine.manufacturer.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-background p-4 sm:p-6 md:p-8">
-      <Card className="w-full max-w-2xl bg-card/80 backdrop-blur-sm border-border">
-        <form onSubmit={handleSubmit}>
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <Pill className="h-10 w-10 text-primary" />
+    <div className="bg-gray-50 dark:bg-gray-900 min-h-screen">
+      {/* Header Section */}
+      <div className="bg-teal-700 dark:bg-teal-900 text-white p-8">
+        <div className="container mx-auto">
+          <h1 className="text-4xl font-bold mb-4">Buy Medicines and Essentials</h1>
+          <div className="relative max-w-lg">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Input
+              type="text"
+              placeholder="Search Medicines"
+              className="w-full pl-10 pr-4 py-2 text-black rounded-full"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto p-4 md:p-8">
+        {/* Quick Links Section */}
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
+            {quickLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                    <Card key={link.name} className="flex flex-col items-center justify-center p-4 hover:shadow-lg transition-shadow">
+                        <Icon className="h-8 w-8 text-primary mb-2" />
+                        <span className="text-center font-medium text-sm">{link.name}</span>
+                    </Card>
+                )
+            })}
+        </div>
+        
+        {/* Browse by Health Conditions Section */}
+        <h2 className="text-2xl font-bold mb-6">Browse by Health Conditions</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-12">
+            {healthConditions.map((condition) => {
+                const Icon = condition.icon;
+                return (
+                    <Card key={condition.name} className="flex items-center p-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
+                        <Icon className="h-6 w-6 text-gray-600 dark:text-gray-400 mr-4" />
+                        <span className="font-medium text-sm">{condition.name}</span>
+                    </Card>
+                )
+            })}
+        </div>
+
+         {/* Medicines Table */}
+        <div className="space-y-4">
+            <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold">Available Medicines</h2>
+                {process.env.NODE_ENV === 'development' && (
+                    <Button onClick={handleSeedData} variant="outline">
+                        <Pill className="mr-2 h-4 w-4" />
+                        Seed Sample Medicines
+                    </Button>
+                )}
             </div>
-            <CardTitle className="text-3xl">Book Medicine</CardTitle>
-            <CardDescription className="text-lg">
-              Fill out the form to request your medicines.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-6">
-            <div className="flex flex-col space-y-2">
-              <Label htmlFor="patientName" className="text-lg">Patient Name</Label>
-              <Input
-                id="patientName"
-                placeholder="Enter patient's full name"
-                className="text-lg p-4"
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                required
-              />
-            </div>
-             <div className="flex flex-col space-y-2">
-              <Label htmlFor="patientEmail" className="text-lg">Patient Email</Label>
-              <Input
-                id="patientEmail"
-                type="email"
-                placeholder="Enter patient's email address"
-                className="text-lg p-4"
-                value={patientEmail}
-                onChange={(e) => setPatientEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="flex flex-col space-y-2">
-              <Label htmlFor="description" className="text-lg">Medicine Details</Label>
-              <div className="relative">
-                <Textarea
-                  id="description"
-                  placeholder="Enter the name of medicines, dosage, and quantity..."
-                  className="text-lg p-4 pr-12"
-                  rows={6}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  required
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleVoiceInput(setDescription)}
-                  className="absolute bottom-2 right-2"
-                >
-                  <Mic className="h-5 w-5" />
-                </Button>
-              </div>
-            </div>
-            <div className="flex flex-col space-y-2">
-              <Label htmlFor="prescription" className="text-lg">{t('prescription_upload_label')}</Label>
-              <div className="relative">
-                <Input
-                  id="prescription"
-                  type="file"
-                  className="hidden"
-                  accept="image/*,application/pdf"
-                  onChange={handleFileChange}
-                />
-                <Button type="button" variant="outline" className="w-full text-lg p-6" onClick={() => document.getElementById('prescription')?.click()}>
-                  <Paperclip className="mr-2 h-5 w-5" />
-                  {fileName || t('choose_file')}
-                </Button>
-              </div>
-              <p className="text-sm text-muted-foreground">{t('file_type_hint')}</p>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full text-lg p-6" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  {t('submitting')}
-                </>
-              ) : (
-                <>
-                  <Send className="mr-2 h-5 w-5" />
-                  {t('submit_request')}
-                </>
-              )}
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
+            <Card>
+                <CardContent className="p-0">
+                     <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Category</TableHead>
+                                <TableHead>Manufacturer</TableHead>
+                                <TableHead>Price</TableHead>
+                                <TableHead>Expiry Date</TableHead>
+                                <TableHead className="text-right">Availability</TableHead>
+                            </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                            {loading ? (
+                                <TableRow><TableCell colSpan={6} className="text-center">Loading medicines...</TableCell></TableRow>
+                            ) : filteredMedicines.length > 0 ? (
+                                filteredMedicines.map((med) => (
+                                <TableRow key={med.id}>
+                                    <TableCell className="font-medium">{med.name}</TableCell>
+                                    <TableCell>{med.category}</TableCell>
+                                    <TableCell>{med.manufacturer}</TableCell>
+                                    <TableCell>${med.price.toFixed(2)}</TableCell>
+                                    <TableCell>{new Date(med.dateOfExpiry).toLocaleDateString()}</TableCell>
+                                    <TableCell className="text-right">
+                                    <Badge variant={med.isAvailable ? "default" : "destructive"}>
+                                        {med.isAvailable ? "Available" : "Out of Stock"}
+                                    </Badge>
+                                    </TableCell>
+                                </TableRow>
+                                ))
+                            ) : (
+                                <TableRow><TableCell colSpan={6} className="text-center">No medicines found.</TableCell></TableRow>
+                            )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+      </div>
     </div>
   );
 }
