@@ -36,7 +36,6 @@ export function Header() {
   const { t } = useLanguage();
   const [user, loading] = useAuthState(auth);
   const router = useRouter();
-  const [emergencyStatus, setEmergencyStatus] = useState<'synced' | 'pending' | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
 
   useEffect(() => {
@@ -61,34 +60,6 @@ export function Header() {
        window.history.pushState({}, "", `/#${sectionId}`);
     } else {
        router.push(`/#${sectionId}`);
-    }
-  };
-
-  const handleEmergencyClick = async () => {
-    if ('serviceWorker' in navigator && 'SyncManager' in window) {
-      try {
-        const registration = await navigator.serviceWorker.ready;
-        localStorage.setItem('emergency_request', JSON.stringify({ timestamp: new Date().toISOString() }));
-        await registration.sync.register('sync-emergency');
-        setEmergencyStatus('pending');
-        toast({
-          title: t('toast_request_queued'),
-          description: t('toast_emergency_pending'),
-        });
-      } catch (error) {
-        console.error('Background sync registration failed:', error);
-        toast({
-          title: t('toast_error'),
-          description: t('toast_emergency_queue_failed'),
-          variant: "destructive",
-        });
-      }
-    } else {
-       toast({
-        title: t('toast_feature_not_supported'),
-        description: t('toast_background_sync_not_supported'),
-        variant: "destructive",
-      });
     }
   };
 
@@ -143,12 +114,12 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background" onClick={handleEmergencyClick}>
-              <Phone className="mr-2 h-4 w-4" />
-              {t('emergency_nav')}
+            <Button asChild variant="outline" className="border-foreground text-foreground hover:bg-foreground hover:text-background">
+              <Link href="/emergency">
+                <Phone className="mr-2 h-4 w-4" />
+                {t('emergency_nav')}
+              </Link>
             </Button>
-            {emergencyStatus === 'pending' && <span title="Pending">⏳</span>}
-            {emergencyStatus === 'synced' && <span title="Synced">✔️</span>}
           </div>
 
           {loading ? (
