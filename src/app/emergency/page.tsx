@@ -100,7 +100,7 @@ export default function EmergencyPage() {
       <Card className="w-full max-w-2xl border-2 border-destructive bg-destructive/10">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Siren className="h-16 w-16 text-destructive" />
+            <Siren className="h-16 w-16 animate-pulse text-destructive [filter:drop-shadow(0_0_8px_hsl(var(--destructive)))]" />
           </div>
           <CardTitle className="text-4xl font-bold text-destructive">
             {t('emergency_nav')}
