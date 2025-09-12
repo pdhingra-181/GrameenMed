@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Store, Tag, Stethoscope, ShieldCheck, TestTube, Heart, Lung, Bone, Brain, Droplets, Smile, Baby, Shield, Activity, Leaf, Pill } from "lucide-react";
+import { Search, Store, Tag, Stethoscope, ShieldCheck, TestTube, Heart, Wind, Bone, Brain, Droplets, Smile, Baby, Shield, Activity, Leaf, Pill } from "lucide-react";
 import { seedMedicines } from "@/app/actions/seedMedicines";
 import { getMedicines, Medicine } from "@/app/actions/getMedicines";
 
@@ -36,7 +36,7 @@ const healthConditions = [
     { name: "Pain Relief", icon: Bone },
     { name: "Liver Care", icon: Shield },
     { name: "Oral Care", icon: Smile },
-    { name: "Respiratory", icon: Lung },
+    { name: "Respiratory", icon: Wind },
     { name: "Sexual Health", icon: Heart },
     { name: "Elderly Care", icon: Baby },
     { name: "Cold & Immunity", icon: Shield },
