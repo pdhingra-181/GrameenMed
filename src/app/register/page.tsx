@@ -124,7 +124,7 @@ export default function RegistrationPage() {
           <div className="flex justify-center mb-4">
             <UserPlus className="h-10 w-10 text-primary" />
           </div>
-          <CardTitle className="text-3xl">{isLoginView ? t('login_form_title') : t('registration_form_title')}</CardTitle>
+          <CardTitle className="text-3xl">{isLoginView ? t('Login Form') : t('Registration Form')}</CardTitle>
           <CardDescription className="text-lg">
             {isLoginView ? t('login_form_desc') : t('registration_form_desc')}
           </CardDescription>
@@ -150,7 +150,7 @@ export default function RegistrationPage() {
                 </div>
               )}
               <div className="flex flex-col space-y-2">
-                <Label htmlFor="email" className="text-lg">{t('email_label')}</Label>
+                <Label htmlFor="email" className="text-lg">{t('Email')}</Label>
                 <Input 
                   id="email"
                   type="email"
