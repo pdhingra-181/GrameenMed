@@ -16,11 +16,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { PhoneCall, Siren, MapPin, Loader2, HeartPulse, Wind, Bandage, BrainCircuit, Unplug, Baby, Drama, Leaf } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
-type Location = {
-  latitude: number;
-  longitude: number;
-} | null;
+import { sendSms } from "@/ai/flows/send-sms-flow";
 
 const emergencyTypes = [
     { name: "cardiac", icon: HeartPulse },
@@ -64,24 +60,40 @@ export default function EmergencyPage() {
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const location = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         };
         
-        console.log({ emergencyType, location, details });
-        // This is a placeholder. In a real app, this would trigger
-        // a backend process to alert doctors, call a number, etc.
-        setTimeout(() => {
+        try {
+          const result = await sendSms({
+            latitude: location.latitude,
+            longitude: location.longitude,
+            type: emergencyType,
+            details: details
+          });
+
+          if (result.success) {
             toast({
               title: "Help Request Sent",
               description: `Location: Lat ${location.latitude.toFixed(5)}, Lon ${location.longitude.toFixed(5)}`,
             });
+          } else {
+            throw new Error(result.error || 'Failed to send SMS.');
+          }
+        } catch (error: any) {
+          console.error("SMS sending error:", error);
+          toast({
+            variant: "destructive",
+            title: "Error Sending Alert",
+            description: error.message || "An unknown error occurred.",
+          });
+        } finally {
             setIsSubmitting(false);
             setEmergencyType("");
             setDetails("");
-        }, 1500);
+        }
 
       },
       (error) => {
