@@ -203,7 +203,7 @@
   },
   "institution_dashboard": {
     "title": { "en": "Institution Dashboard", "hi": "संस्था डैशबोर्ड", "pa": "ਸੰਸਥਾ ਡੈਸ਼ਬੋਰਡ" },
-    "desc": { "en": "Manage patient consultancy requests, monitor statuses, and join calls seamlessly from one place.", "hi": "रोगी परामर्श अनुरोधों का प्रबंधन करें, स्थितियों की निगरानी करें, और एक ही स्थान से निर्बाध रूप से कॉल में शामिल हों।", "pa": "ਮਰੀਜ਼ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ, ਸਥਿਤੀਆਂ ਦੀ ਨਿਗਰਾਨੀ ਕਰੋ, ਅਤੇ ਇੱਕ ਥਾਂ ਤੋਂ ਸਹਿਜੇ ਹੀ ਕਾਲਾਂ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ।" }
+    "desc": { "en": "Manage incoming patient consultancy requests, schedule appointments, and view institutional data.", "hi": "आने वाले रोगी परामर्श अनुरोधों का प्रबंधन करें, अपॉइंटमेंट शेड्यूल करें और संस्थागत डेटा देखें।", "pa": "ਆਉਣ ਵਾਲੇ ਮਰੀਜ਼ਾਂ ਦੀ ਸਲਾਹ-ਮਸ਼ਵਰੇ ਦੀਆਂ ਬੇਨਤੀਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ, ਮੁਲਾਕਾਤਾਂ ਤਹਿ ਕਰੋ, ਅਤੇ ਸੰਸਥਾਗਤ ਡੇਟਾ ਵੇਖੋ।" }
   },
   "view_all": { "en": "View All", "hi": "सभी देखें", "pa": "ਸਾਰੇ ਵੇਖੋ" },
   "table": {
@@ -375,7 +375,7 @@
   "emergency_types_obstetric": { "en": "Obstetric", "hi": "प्रसूति", "pa": "ਪ੍ਰਸੂਤੀ" },
   "emergency_types_psychiatric": { "en": "Psychiatric", "hi": "मनोरोग", "pa": "ਮਨੋਵਿਗਿਆਨਕ" },
   "emergency_types_environmental": { "en": "Environmental", "hi": "पर्यावरणीय", "pa": "ਵਾਤਾਵਰਣ ਸੰਬੰਧੀ" },
-  "emergency_types_other": { "en": "Other", "hi": "अन्य", "pa": "ਹੋਰ" },
+  "emergency_types_pediatric": { "en": "Pediatric", "hi": "बाल चिकित्सा", "pa": "ਬਾਲ ਰੋਗ" },
   "live_location_label": { "en": "Live Location", "hi": "लाइव लोकेशन", "pa": "ਲਾਈਵ ਟਿਕਾਣਾ" },
   "get_live_location_button": { "en": "Get Live Location", "hi": "लाइव लोकेशन प्राप्त करें", "pa": "ਲਾਈਵ ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕਰੋ" },
   "fetching_location_button": { "en": "Fetching Location...", "hi": "लोकेशन प्राप्त हो रहा है...", "pa": "ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ..." },

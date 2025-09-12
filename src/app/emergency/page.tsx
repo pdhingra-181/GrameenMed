@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/hooks/use-language";
-import { PhoneCall, Siren, MapPin, Loader2, HeartPulse, Wind, Bandage, BrainCircuit, Unplug, Baby, Drama, Leaf, CircleHelp } from "lucide-react";
+import { PhoneCall, Siren, MapPin, Loader2, HeartPulse, Wind, Bandage, BrainCircuit, Unplug, Baby, Drama, Leaf } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +39,7 @@ const emergencyTypes = [
     { name: "obstetric", icon: Baby },
     { name: "psychiatric", icon: Drama },
     { name: "environmental", icon: Leaf },
-    { name: "other", icon: CircleHelp },
+    { name: "pediatric", icon: Baby },
 ];
 
 
