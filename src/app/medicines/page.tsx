@@ -73,8 +73,8 @@ export default function MedicinePage() {
     <div className="bg-gray-50 dark:bg-gray-900 min-h-screen">
       <div className="bg-teal-700 dark:bg-teal-900 text-white p-8">
         <div className="container mx-auto">
-          <h1 className="text-4xl font-bold mb-4">Buy Medicines and Essentials</h1>
-          <div className="relative max-w-lg">
+          <h1 className="text-4xl font-bold mb-4 text-center">Buy Medicines and Essentials</h1>
+          <div className="relative max-w-lg mx-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <Input
               type="text"
@@ -140,7 +140,7 @@ export default function MedicinePage() {
         </div>
         
         {/* Browse by Health Conditions Section */}
-        <h2 className="text-2xl font-bold mb-6">Browse by Health Conditions</h2>
+        <h2 className="text-2xl font-bold mb-6 text-center">Browse by Health Conditions</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-12">
             {healthConditions.map((condition) => {
                 const Icon = condition.icon;
