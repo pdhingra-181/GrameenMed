@@ -9,9 +9,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Store, Stethoscope, TestTube, Heart, Wind, Bone, Droplets, Smile, Baby, Shield, Activity, Pill, Loader2, ServerCrash } from "lucide-react";
+import { Search, Store, Stethoscope, Droplets, Heart, Activity, Bone, Shield, Smile, Wind, Baby, Pill, Loader2, ServerCrash, X } from "lucide-react";
 import { getMedicines, Medicine } from "@/app/actions/getMedicines";
 import { MedicineRequestDialog } from "@/components/medicine-request-dialog";
+import { cn } from "@/lib/utils";
 
 const quickLinks = [
     { name: "Pharmacy Near Me", icon: Store, href: "#" },
@@ -38,6 +39,8 @@ export default function MedicinePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [filteredByCategory, setFilteredByCategory] = useState<Medicine[]>([]);
 
   const [isRequesting, setIsRequesting] = useState<Medicine | null>(null);
 
@@ -61,6 +64,22 @@ export default function MedicinePage() {
     fetchMedicines();
   }, [toast]);
   
+  useEffect(() => {
+    if (selectedCategory) {
+      setFilteredByCategory(medicines.filter(med => med.category === selectedCategory));
+    } else {
+      setFilteredByCategory([]);
+    }
+  }, [selectedCategory, medicines]);
+
+
+  const handleCategoryClick = (categoryName: string) => {
+    if (selectedCategory === categoryName) {
+      setSelectedCategory(null); // Allow toggling off
+    } else {
+      setSelectedCategory(categoryName);
+    }
+  };
 
   const filteredMedicines = searchTerm.length > 1 ? medicines.filter(medicine => 
     medicine.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -139,17 +158,63 @@ export default function MedicinePage() {
         
         {/* Browse by Health Conditions Section */}
         <h2 className="text-2xl font-bold mb-6 text-center">Browse by Health Conditions</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-12">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-8">
             {healthConditions.map((condition) => {
                 const Icon = condition.icon;
+                const isSelected = selectedCategory === condition.name;
                 return (
-                    <Card key={condition.name} className="flex items-center p-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
-                        <Icon className="h-6 w-6 text-gray-600 dark:text-gray-400 mr-4" />
+                    <Card 
+                      key={condition.name} 
+                      className={cn(
+                        "flex items-center p-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer",
+                        isSelected && "bg-teal-100 dark:bg-teal-800/50 border-teal-500"
+                      )}
+                      onClick={() => handleCategoryClick(condition.name)}
+                    >
+                        <Icon className={cn("h-6 w-6 mr-4", isSelected ? "text-teal-700 dark:text-teal-300" : "text-gray-600 dark:text-gray-400" )} />
                         <span className="font-medium text-sm">{condition.name}</span>
                     </Card>
                 )
             })}
         </div>
+
+        {/* Filtered Medicines Display */}
+        {selectedCategory && (
+          <section>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xl font-bold">Medicines for {selectedCategory}</h3>
+              <Button variant="ghost" size="icon" onClick={() => setSelectedCategory(null)}>
+                <X className="h-5 w-5"/>
+                <span className="sr-only">Clear filter</span>
+              </Button>
+            </div>
+            {filteredByCategory.length > 0 ? (
+               <Card>
+                <CardContent className="p-0">
+                  <ul className="divide-y">
+                    {filteredByCategory.map(med => (
+                      <li key={med.id} className="p-4 flex justify-between items-center">
+                        <div>
+                          <p className="font-bold text-lg text-gray-800">{med.name}</p>
+                          <p className="text-sm text-gray-600">by {med.manufacturer}</p>
+                        </div>
+                        <div className="text-right">
+                           <p className="font-semibold text-lg text-gray-900">${med.price.toFixed(2)}</p>
+                           <Button className="mt-1" onClick={() => setIsRequesting(med)}>
+                              <Pill className="mr-2 h-4 w-4"/>
+                              Request
+                           </Button>
+                        </div>
+                      </li>
+                    ))}
+                   </ul>
+                </CardContent>
+               </Card>
+            ) : (
+              <p className="text-center text-muted-foreground py-8">No medicines found for this category.</p>
+            )}
+          </section>
+        )}
       </div>
 
       {isRequesting && (
