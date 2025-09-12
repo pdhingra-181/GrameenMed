@@ -244,7 +244,7 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
     <div className="flex flex-col h-screen bg-black text-white p-4">
       <div className="relative flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Remote Video */}
-        <div className="relative w-full h-full bg-gray-900 rounded-lg overflow-hidden">
+        <div className="relative w-full h-full bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center">
             <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
              { !(remoteStreamRef.current && remoteStreamRef.current.active) &&
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80">
@@ -257,7 +257,7 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
         </div>
 
         {/* Local Video */}
-        <div className="absolute bottom-20 right-6 md:static w-32 h-48 md:w-full md:h-full border-2 border-gray-700 rounded-lg overflow-hidden z-10 bg-gray-800">
+        <div className="relative w-full h-full bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center">
              <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
              {isCameraOff && <div className="absolute inset-0 flex items-center justify-center bg-gray-800/80"><VideoOff className="h-12 w-12 text-white" /></div>}
         </div>
@@ -277,5 +277,3 @@ export default function VideoPage({ params }: { params: Promise<{ meetingId: str
     </div>
   );
 }
-
-    
