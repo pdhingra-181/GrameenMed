@@ -159,9 +159,9 @@ export default function ConsultancyPage() {
             <div className="flex justify-center mb-4">
               <Video className="h-10 w-10 text-primary" />
             </div>
-            <CardTitle className="text-3xl">{t('consultancy_form_title')}</CardTitle>
+            <CardTitle className="text-3xl">Book a Video Consultation</CardTitle>
             <CardDescription className="text-lg">
-              {t('consultancy_form_desc')}
+             Describe your health issue and upload any relevant files. A doctor will be assigned to you shortly.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6">
